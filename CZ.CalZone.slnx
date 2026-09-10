@@ -1,3 +1,15 @@
 <Solution>
+  <Project Path="CZ.CalZone.API/CZ.CalZone.API.csproj" />
+  <Project Path="CZ.CalZone.BL.Models.Test/CZ.CalZone.BL.Models.Test.csproj" />
+  <Project Path="CZ.CalZone.BL.Models/CZ.CalZone.BL.Models.csproj" />
+  <Project Path="CZ.CalZone.BL.Test/CZ.CalZone.BL.Test.csproj" />
   <Project Path="CZ.CalZone.BL/CZ.CalZone.BL.csproj" />
+  <Project Path="CZ.CalZone.DB/CZ.CalZone.DB.sqlproj" Id="0b51ad31-b183-425a-81b4-72687a04477b">
+    <Build />
+    <Deploy />
+  </Project>
+  <Project Path="CZ.CalZone.PL.Test/CZ.CalZone.PL.Test.csproj" />
+  <Project Path="CZ.CalZone.PL/CZ.CalZone.PL.csproj" />
+  <Project Path="CZ.CalZone.UI.Test/CZ.CalZone.UI.Test.csproj" />
+  <Project Path="CZ.CalZone.UI/CZ.CalZone.UI.csproj" />
 </Solution>

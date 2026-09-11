@@ -8,6 +8,7 @@
     <Build />
     <Deploy />
   </Project>
+  <Project Path="CZ.CalZone.MigrationHandler/CZ.CalZone.MigrationHandler.csproj" Id="e36283bc-76ce-491e-9ecc-34a842b838cb" />
   <Project Path="CZ.CalZone.PL.Test/CZ.CalZone.PL.Test.csproj" />
   <Project Path="CZ.CalZone.PL/CZ.CalZone.PL.csproj" />
   <Project Path="CZ.CalZone.UI.Test/CZ.CalZone.UI.Test.csproj" />

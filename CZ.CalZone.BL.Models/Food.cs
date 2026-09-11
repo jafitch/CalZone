@@ -1,0 +1,13 @@
+﻿namespace CZ.CalZone.BL.Models
+{
+    public class Food
+    {
+        public Guid Id { get; set; }
+        public string ProductBrand { get; set; } = null!;
+        public string Description { get; set; } = null!;
+        public int Calories { get; set; }
+        public int Protein { get; set; }
+        public int Carbs { get; set; }
+        public int Fats { get; set; }
+    }
+}

@@ -1,0 +1,11 @@
+﻿CREATE TABLE [dbo].[tblCustomer]
+(
+	[Id] INT NOT NULL PRIMARY KEY,
+	[FirstName] NVARCHAR(50) NOT NULL,
+	[LastName] NVARCHAR(50) NOT NULL,
+	[Weight] INT NOT NULL,
+	[Height] INT NOT NULL,
+	[Birthday] DATETIME NOT NULL,
+	[Email] NVARCHAR(100) NOT NULL,
+
+)

@@ -1,8 +1,22 @@
+using CZ.CalZone.BL;
+using CZ.CalZone.PL.Data;
+using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 builder.Services.AddHttpContextAccessor();
+builder.Services.AddLogging();
+
+// Register database context and UserManager
+var connectionString = builder.Configuration.GetConnectionString("CalZoneConnection");
+builder.Services.AddDbContext<CalZoneEntities>(options =>
+    options.UseSqlServer(connectionString)
+           .UseLazyLoadingProxies());
+
+builder.Services.AddScoped<UserManager>();
+
 builder.Services.AddSession(options =>
 {
     options.IdleTimeout = TimeSpan.FromSeconds(1000);

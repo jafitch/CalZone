@@ -8,5 +8,7 @@ global using System.Security.Cryptography;
 global using System.Text;
 global using CZ.CalZone.PL.Data;
 global using CZ.CalZone.PL.Entities;
-
+global using Microsoft.EntityFrameworkCore;
+global using Microsoft.Extensions.Logging;
+global using Microsoft.Extensions.Options;
 

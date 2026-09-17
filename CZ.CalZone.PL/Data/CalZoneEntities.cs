@@ -26,6 +26,10 @@ namespace CZ.CalZone.PL.Data
 
         }
 
+        public CalZoneEntities()
+        {
+        }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);

@@ -6,4 +6,9 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\CZ.CalZone.BL.Models\CZ.CalZone.BL.Models.csproj" />
+    <ProjectReference Include="..\CZ.CalZone.PL\CZ.CalZone.PL.csproj" />
+  </ItemGroup>
+
 </Project>

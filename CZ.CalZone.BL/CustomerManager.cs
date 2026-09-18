@@ -25,7 +25,7 @@ namespace CZ.CalZone.BL
         //            row.Height = entity.Height;
         //            row.Weight = entity.Weight;
         //            row.ActivityLevel = entity.ActivityLevel;
-        //            row.UserId = entity.UserId;
+        //            row.Username = entity.Username;
         //            row.Id = Guid.NewGuid();
         //            //IMPORTANT!! DO NOT FORGET TO BACKFILL THE ID
         //            entity.Id = row.Id;

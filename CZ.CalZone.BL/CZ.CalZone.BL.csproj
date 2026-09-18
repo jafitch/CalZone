@@ -7,6 +7,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Proxies" Version="10.0.12" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\CZ.CalZone.BL.Models\CZ.CalZone.BL.Models.csproj" />
     <ProjectReference Include="..\CZ.CalZone.PL\CZ.CalZone.PL.csproj" />
   </ItemGroup>

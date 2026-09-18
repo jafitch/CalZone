@@ -1,0 +1,9 @@
+﻿global using Microsoft.VisualStudio.TestTools.UnitTesting;
+global using CZ.CalZone.BL;
+global using CZ.CalZone.BL.Models;
+global using Microsoft.EntityFrameworkCore.Storage;
+global using Microsoft.Extensions.Configuration;
+global using Microsoft.EntityFrameworkCore;
+global using CZ.CalZone.PL.Data;
+global using CZ.CalZone.PL.Entities;
+global using Microsoft.Extensions.Logging;

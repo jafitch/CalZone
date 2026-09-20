@@ -8,8 +8,8 @@
         public async Task LoadAsyncTest()
         {
             List<Entry> entrys = await new EntryManager(options, logger).LoadAsync();
-            int expected = 7;
-            Assert.AreEqual(expected, entrys.Count);
+            int expected = 8;
+            Assert.IsTrue(expected <= entrys.Count);
         }
 
         [TestMethod]

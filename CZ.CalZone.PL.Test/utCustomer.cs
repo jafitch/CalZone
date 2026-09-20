@@ -1,134 +1,63 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace CZ.CalZone.PL.Test
+﻿namespace CZ.CalZone.PL.Test
 {
-        [TestClass]
-        public class utCustomer
+    [TestClass]
+    public class utCustomer : utBase<tblCustomer>
+    {
+        [TestMethod]
+        public void LoadTest()
         {
-            protected CalzoneEntities? cal;
-            protected IDbContextTransaction? transaction;
+            Load(4);
+        }
 
-            [TestInitialize]
-            public void Initalize()
+        [TestMethod]
+        public void LoadByIdTest()
+        {
+            tblCustomer? entity = calc.tblCustomers.FirstOrDefault(e => e.FirstName == "Steve");
+            Assert.IsNotNull(entity);
+        }
+
+        [TestMethod]
+        public void InsertTest()
+        {
+            tblUser user = calc.tblUsers.First();
+
+            tblCustomer entity = new tblCustomer
             {
-                cal = new CalzoneEntities();
-                transaction = cal.Database.BeginTransaction();
-            }
-            [TestCleanup]
-            public void Cleanup()
-            {
-                transaction?.Rollback();
-                cal = null;
-            }
-            [TestMethod]
-            public void LoadTest()
-            {
-                //Designate the expected value
-                int expected = 12;
+                Id = Guid.NewGuid(),
+                FirstName = "Test",
+                LastName = "Customer",
+                Weight = 175,
+                Height = 70,
+                Birthdate = new DateTime(1992, 4, 12),
+                Email = "test.customer@example.com",
+                Phone = "9205551212",
+                ActivityLevel = 2,
+                UserId = user.Id
+            };
 
-                // Go get the entities
-                // SELECT * FROM tblCustomer
-                var entities = cal?.tblCustomers;
-                int actual = entities.Count();
+            int actual = InsertTest(entity);
+            Assert.AreEqual(1, actual);
+        }
 
-                // Ask a question using expected and actual
-                Assert.AreEqual(expected, actual);
+        [TestMethod]
+        public void UpdateTest()
+        {
+            tblCustomer entity = calc.tblCustomers.First(e => e.FirstName == "Steve");
+            entity.FirstName = "Updated";
+            entity.LastName = "Customer";
+            entity.Email = "updated.customer@example.com";
 
-            }
+            int actual = UpdateTest(entity);
+            Assert.AreEqual(1, actual);
+        }
 
-            [TestMethod]
-            public void LoadByIdTest()
-            {
-                var entity = dvd.tblCustomers.FirstOrDefault(e => e.Id == 2);
-                Assert.IsNotNull(entity);
-            }
+        [TestMethod]
+        public void DeleteTest()
+        {
+            tblCustomer entity = calc.tblCustomers.First(e => e.FirstName == "Other");
 
-            [TestMethod]
-            public void InsertTest()
-            {
-                // Designate the expected value
-                int expected = 1;
-
-                // Create the row that is going to be inserted
-                tblCustomer entity = new tblCustomer();
-
-                // Set ALL properties
-                entity.Id = -1;
-                entity.FirstName = "Test";
-                entity.LastName = "Test";
-                entity.UserId = -1;
-                entity.Address = "Test";
-                entity.City = "Test";
-                entity.State = "WI";
-                entity.Zip = "Test";
-                entity.Phone = "Test";
-                dvd.tblCustomers.Add(entity);
-
-                // Save the changes
-                int actual = dvd.SaveChanges();
-
-                // Assert stuff
-                Assert.AreEqual(expected, actual);
-                Assert.IsGreaterThan(0, actual);
-                Assert.AreNotEqual(0, actual);
-            }
-
-            [TestMethod]
-            public void UpdateTest()
-            {
-                // Designate the expected value
-                int expected = 1;
-
-                // Retrieve the row that is going to be updated
-                // SELECT * FROM tblCustomers Where Id = 5
-                tblCustomer entity = dvd.tblCustomers.Where(bob => bob.Id == 2).FirstOrDefault()!;
-
-                // Set properties
-                entity.FirstName = "Test";
-                entity.LastName = "Test";
-                entity.UserId = -1;
-                entity.Address = "Test";
-                entity.City = "Test";
-                entity.State = "WI";
-                entity.Zip = "Test";
-                entity.Phone = "Test";
-
-                // Save the changes
-                int actual = cal.SaveChanges();
-
-                // Assert stuff
-                Assert.AreEqual(expected, actual);
-                Assert.IsGreaterThan(0, actual);
-                Assert.AreNotEqual(0, actual);
-            }
-
-            [TestMethod]
-            public void DeleteTest()
-            {
-                // Designate the expected value
-                int expected = 1;
-                int actual = 0;
-
-                // Retrieve the row that is going to be updated
-                // SELECT * FROM tblStudent Where Id = 5
-                tblCustomer entity = dvd.tblCustomers.Where(bob => bob.Id == 2).FirstOrDefault()!;
-
-                if (entity != null)
-                {
-                    dvd.tblCustomers.Remove(entity);
-
-                    // Save the changes
-                    actual = dvd.SaveChanges();
-                }
-
-                // Assert stuff
-                Assert.AreEqual(expected, actual);
-                Assert.IsGreaterThan(0, actual);
-                Assert.AreNotEqual(0, actual);
-            }
+            int actual = DeleteTest(entity);
+            Assert.AreEqual(1, actual);
         }
     }
-
 }

@@ -1,9 +1,0 @@
-﻿CREATE TABLE [dbo].[tblEntry]
-(
-	[Id] INT NOT NULL PRIMARY KEY,
-	[CustomerId] INT NOT NULL,
-	[FoodId] INT NOT NULL,
-	[Quantity] INT NOT NULL,
-	[Meal] NVARCHAR(50) NOT NULL,
-	[Date] DATETIME NOT NULL,
-)

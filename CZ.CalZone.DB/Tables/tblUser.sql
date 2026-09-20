@@ -1,6 +1,0 @@
-﻿CREATE TABLE [dbo].[tblUser]
-(
-	[Id] INT NOT NULL PRIMARY KEY,
-	[Username] NVARCHAR(50) NOT NULL,
-	[Password] NVARCHAR(50) NOT NULL,
-)

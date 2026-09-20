@@ -1,4 +1,4 @@
-﻿@model CZ.CalZone.BL.Models.User
+﻿@* @model CZ.CalZone.BL.Models.User
 
 @{
     Layout = "~/Views/Shared/_Layout.cshtml";
@@ -27,5 +27,35 @@
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }
-}
+} *@
 
+@model CZ.CalZone.BL.Models.User
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    <h2>Login</h2>
+    <form asp-action="Login">
+        <label for="username">Username</label>
+        <input id="username" asp-for="Username"/>
+
+        <label for="password">Password</label>
+        <input id="password" asp-for="Password"/>
+        <button type="submit">Login</button>
+    </form>
+
+    <h2>Register</h2>
+    <form asp-action="Register">
+        <label for="username">Username</label>
+        <input id="username" asp-for="Username"/>
+
+        <label for="password">Password</label>
+        <input id="password" asp-for="Password"/>
+
+        <label for="confirm-password">Confirm Password</label>
+        <input id="confirm-password" />
+        <button type="submit">Login</button>
+    </form>
+
+
+}

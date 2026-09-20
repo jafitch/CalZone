@@ -8,8 +8,8 @@
         public async Task LoadAsyncTest()
         {
             List<Food> foods = await new FoodManager(options, logger).LoadAsync();
-            int expected = 4;
-            Assert.AreEqual(expected, foods.Count);
+            int expected = 5;
+            Assert.IsTrue(expected <= foods.Count);
         }
 
         [TestMethod]

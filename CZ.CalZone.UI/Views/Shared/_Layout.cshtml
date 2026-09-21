@@ -1,5 +1,6 @@
 ﻿<!DOCTYPE html>
 <html lang="en">
+@inject IHttpContextAccessor HttpContextAccessor
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,9 +9,10 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/CZ.CalZone.UI.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://use.typekit.net/tub1jio.css">
 </head>
 <body>
-    <header>
+    @* <header>
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
             <div class="container-fluid">
                 <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">CZ.CalZone.UI</a>
@@ -26,21 +28,48 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="User" asp-action="Login">Login</a>
+                        </li>
+                    </ul>
+                    <ul class="navbar-nav">
+                        <li class="nav-item">
+                            @{
+                                
+                                var fullname = HttpContextAccessor.HttpContext?.Session.GetString("username");
+                                if (fullname != null) fullname = fullname.Replace("\"", "");
+                                <a class="nav-link text-light">@fullname</a>
+                            }
+                        </li>
                     </ul>
                 </div>
             </div>
         </nav>
+    </header> *@
+
+    <header>
+        <h1><a asp-controller="Home" asp-action="Index">Calzone</a></h1>
+        <nav>
+            <div class="nav__utilities">
+                <a asp-controller="User" asp-action="Login">Login/Register</a>
+                <p>IMG</p>
+            </div>
+            <ul class="nav__pages"">
+                <li><a href="#">Page</a></li>
+                <li><a href="#">Page</a></li>
+                <li><a href="#">Page</a></li>
+                <li><a href="#">Page</a></li>
+            </ul>
+        </nav>
     </header>
-    <div class="container">
+    @* <div class="container"> *@
         <main role="main" class="pb-3">
             @RenderBody()
         </main>
-    </div>
+    @* </div> *@
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - CZ.CalZone.UI - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-        </div>
+    <footer>
+        <p>&copy; 2026 CalZone</p>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>

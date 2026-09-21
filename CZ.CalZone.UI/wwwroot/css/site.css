@@ -1,4 +1,4 @@
-html {
+/*html {
   font-size: 14px;
 }
 
@@ -28,4 +28,120 @@ body {
 
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
+}*/
+
+
+:root {
+    --color-cream: #fff8e8;
+    --color-tomato: #c83f32;
+    --color-basil: #3f6b45;
+    --color-crust: #e6a84b;
+    --color-espresso: #3a241b;
+    --color-sauce: #f3dfc2;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+}
+
+.checkered-divider {
+    height: 80px;
+    width: 100%;
+    background-image: conic-gradient( var(--color-cream) 0deg 90deg, var(--color-basil) 90deg 180deg, var(--color-cream) 180deg 270deg, var(--color-basil) 270deg 360deg );
+    background-size: 80px 80px;
+    background-repeat: repeat;
+    background-position: center top;
+}
+
+
+body {
+    background-color: var(--color-cream);
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 3.5rem;
+    margin-bottom: 4rem;
+
+    h1 {
+
+        a {
+            color: var(--color-tomato);
+            font-family: "roca", sans-serif;
+            font-weight: 800;
+            font-size: 2.5rem;
+            text-decoration: none;
+        }
+    }
+
+    nav {
+        display: flex;
+        flex-direction: column;
+        align-items: end;
+
+        .nav__utilities {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .nav__pages {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+
+            li {
+                a {
+                    color: var(--color-tomato);
+                    text-decoration: none;
+                    font-family: "source-sans-3", sans-serif;
+                    font-weight: 700;
+                    font-size: 1.3rem;
+                }
+            }
+        }
+    }
+}
+
+.welcome {
+    display: flex;
+    justify-content: center; 
+    gap: 5rem;
+    margin-bottom: 5rem;
+
+    .welcome__text {
+        color: var(--color-tomato);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+
+        h1 {
+            font-family: "roca", sans-serif;
+            font-weight: 800;
+            font-size: 6rem;
+        }
+
+        h2 {
+            font-family: "source-sans-3", sans-serif;
+            font-weight: 700;
+            font-size: 2.5rem
+        }
+    }
+
+    img {
+        width:28rem;
+    }
+}
+
+.intro{
+    background-color: #F1F1F1;
+    min-height: 80vh;
+}
+
+footer {
+    text-align: center;
+    font-family: "source-sans-3", sans-serif;
+    font-weight: 700;
 }

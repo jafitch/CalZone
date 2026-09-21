@@ -1,8 +1,6 @@
 ﻿using CZ.CalZone.PL.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
-using System.Formats.Tar;
-using System.Reflection.Emit;
 
 namespace CZ.CalZone.PL.Data
 {
@@ -15,8 +13,8 @@ namespace CZ.CalZone.PL.Data
 
         Guid[] userId = new Guid[5];
         Guid[] customerId = new Guid[4];
-        Guid[] foodId = new Guid[4];
-        Guid[] entryId = new Guid[7];
+        Guid[] foodId = new Guid[5];
+        Guid[] entryId = new Guid[8];
 
         public virtual DbSet<tblUser> tblUsers { get; set; }
         public virtual DbSet<tblCustomer> tblCustomers { get; set; }
@@ -26,6 +24,10 @@ namespace CZ.CalZone.PL.Data
         public CalZoneEntities(DbContextOptions<CalZoneEntities> options) : base(options)
         {
 
+        }
+
+        public CalZoneEntities()
+        {
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -234,6 +236,16 @@ namespace CZ.CalZone.PL.Data
                     Protein = 12,
                     Carbs = 2,
                     Fats = 25
+                },
+                new tblFood
+                {
+                    Id = foodId[4],
+                    ProductBrand = "Other",
+                    Description = "Other Food",
+                    Calories = 100,
+                    Protein = 5,
+                    Carbs = 15,
+                    Fats = 5
                 }
             );
         }
@@ -332,6 +344,15 @@ namespace CZ.CalZone.PL.Data
                     FoodId = foodId[2],
                     Quantity = 1,
                     Meal = "Dinner",
+                    Date = new DateTime(2026, 9, 10)
+                },
+                new tblEntry
+                {
+                    Id = entryId[7],
+                    CustomerId = customerId[1],
+                    FoodId = foodId[3],
+                    Quantity = 2,
+                    Meal = "Other",
                     Date = new DateTime(2026, 9, 10)
                 }
             );

@@ -30,6 +30,10 @@ internal class UIProgram
 
         //End of temp code
 
+
+        string apiAdress = "https://api.nal.usda.gov/fdc/v1/";
+        ApiClient apiClient = new ApiClient(apiAdress);
+
         try
         {
             string operation = DrawMenu();
@@ -84,6 +88,23 @@ internal class UIProgram
                             Console.WriteLine("No user found.");
                         }
                         break;
+                    case "d":
+                        //FDC API test
+                        HttpRequestMessage request = new();
+                        Console.WriteLine("Enter a search query:");
+                        string query = Console.ReadLine()!;
+                        string queryAdjusted = query.Replace(" ", "%20");
+                        Console.WriteLine("Enter a brand owner:");
+                        string brandOwner = Console.ReadLine()!;
+                        string brandOwnerAdjusted = brandOwner.Replace(" ", "%20");
+                        request.RequestUri = new Uri($"https://api.nal.usda.gov/fdc/v1/foods/search?query={queryAdjusted}&dataType=Branded&pageSize=1&pageNumber=2&sortBy=dataType.keyword&sortOrder=asc&brandOwner={brandOwnerAdjusted}&api_key=fTzqE5B2NkdTKTKJrJvO1L27nEc8uR17xMdEMPX4");
+                        request.Method = HttpMethod.Get;
+                        HttpResponseMessage response = await apiClient.SendAsync(request);
+                        var responseString = await response.Content.ReadAsStringAsync();
+                        var statusCode = response.StatusCode;
+                        Console.WriteLine($"Response: {responseString}");
+                        Console.WriteLine($"Status Code: {statusCode}");
+                        break;
                     case "x":
                         //Exit
                         break;
@@ -106,6 +127,8 @@ internal class UIProgram
         Console.WriteLine("Auth Test Pass (a)");
         Console.WriteLine("Auth Test Fail (b)");
         Console.WriteLine("Load User (c)");
+        Console.WriteLine("FDC API Test (d)");
+        Console.WriteLine("Show API Key (e)");
         Console.WriteLine("Exit (x)");
 
         string operation = Console.ReadLine()!;

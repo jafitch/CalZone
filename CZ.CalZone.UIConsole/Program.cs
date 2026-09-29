@@ -92,10 +92,12 @@ internal class UIProgram
                     case "d":
                         //FDC API test
                         HttpRequestMessage request = new();
+
                         //Request the query to search by
                         Console.WriteLine("Enter a search query:");
                         string query = Console.ReadLine()!;
                         string queryAdjusted = query.Replace(" ", "%20");
+
                         //Request the brand owner to search by (nullable)
                         Console.WriteLine("Enter a brand owner:");
                         string brandOwner = Console.ReadLine()!;
@@ -104,10 +106,31 @@ internal class UIProgram
                         request.Method = HttpMethod.Get;
                         HttpResponseMessage response = await apiClient.SendAsync(request);
                         var responseString = await response.Content.ReadAsStringAsync();
+
+                        //Deserialize the response string into a FoodData object that contains the foods
                         FoodData foodData = JsonConvert.DeserializeObject<FoodData>(responseString)!;
                         var statusCode = response.StatusCode;
-                        Console.WriteLine($"Response: {responseString}");
-                        Console.WriteLine($"Status Code: {statusCode}");
+
+                        //Show the total hits and the description of the first food item in the response
+                        Console.WriteLine($"Total Hits: {foodData.totalHits}");
+                        foreach (var food in foodData.foods)
+                        {
+                            Console.WriteLine($"Description: {food.description}");
+                            Console.WriteLine($"Brand Owner: {food.brandOwner}");
+
+                            Console.WriteLine($"Nutrients:");
+
+                            List<int> idList = new List<int> { 1003, 1004, 1005};
+
+                            foreach (var nutrient in food.foodNutrients.Where(n => idList.Contains(n.nutrientId)))
+                            {
+                                Console.WriteLine($"\tNutrient Name: {nutrient.nutrientName}");
+                                Console.WriteLine($"\tNutrient Number: {nutrient.nutrientNumber}");
+                                Console.WriteLine($"\tUnit Name: {nutrient.unitName}");
+                                Console.WriteLine();
+                            }
+                        }
+                        //Console.WriteLine($"Status Code: {statusCode}");
                         break;
                     case "x":
                         //Exit

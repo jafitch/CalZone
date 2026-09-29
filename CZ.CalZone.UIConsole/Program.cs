@@ -5,6 +5,7 @@ using FVTC.Utility;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using Newtonsoft.Json;
 
 internal class UIProgram
 {
@@ -91,9 +92,11 @@ internal class UIProgram
                     case "d":
                         //FDC API test
                         HttpRequestMessage request = new();
+                        //Request the query to search by
                         Console.WriteLine("Enter a search query:");
                         string query = Console.ReadLine()!;
                         string queryAdjusted = query.Replace(" ", "%20");
+                        //Request the brand owner to search by (nullable)
                         Console.WriteLine("Enter a brand owner:");
                         string brandOwner = Console.ReadLine()!;
                         string brandOwnerAdjusted = brandOwner.Replace(" ", "%20");
@@ -101,6 +104,7 @@ internal class UIProgram
                         request.Method = HttpMethod.Get;
                         HttpResponseMessage response = await apiClient.SendAsync(request);
                         var responseString = await response.Content.ReadAsStringAsync();
+                        FoodData foodData = JsonConvert.DeserializeObject<FoodData>(responseString)!;
                         var statusCode = response.StatusCode;
                         Console.WriteLine($"Response: {responseString}");
                         Console.WriteLine($"Status Code: {statusCode}");

@@ -1,39 +1,16 @@
-﻿using CZ.CalZone.BL;
-using CZ.CalZone.BL.Models;
-using CZ.CalZone.PL.Data;
+﻿using CZ.CalZone.BL.Models;
 using FVTC.Utility;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 
 internal class UIProgram
 {
-    //Temp variables for before the API is implemented
-    private static IConfigurationRoot? configuration;
-    private static DbContextOptions<CalZoneEntities>? options;
-    private static ILogger? logger;
-    //End of temp variables
-
     private static async Task Main(string[] args)
     {
-        //Temp code for before the API is implemented
-        var builder = new ConfigurationBuilder()
-            .SetBasePath(Directory.GetCurrentDirectory())
-            .AddJsonFile("appsettings.json");
-
-        configuration = builder.Build();
-
-        options = new DbContextOptionsBuilder<CalZoneEntities>()
-            .UseSqlServer(configuration.GetConnectionString("CalZoneConnection"))
-            .UseLazyLoadingProxies()
-            .Options;
-
-        //End of temp code
-
-
-        string apiAdress = "https://api.nal.usda.gov/fdc/v1/";
-        ApiClient apiClient = new ApiClient(apiAdress);
+        //Local API address
+        string apiAddress = "https://localhost:7213/api/";
+        //Remote API address
+        //string apiAddress = "https://bigprojectapi-.azurewebsites.net/api/";
+        ApiClient apiClient = new ApiClient(apiAddress);
 
         try
         {
@@ -45,49 +22,15 @@ internal class UIProgram
                 {
                     case "a":
                         //Auth Test Pass
-                        if (await new UserManager(options, logger).Login(new User { Username = "admin", Password = "admin" }))
-                        {
-                            Console.ForegroundColor = ConsoleColor.Green;
-                            Console.WriteLine("Login successful.");
-                            Console.ForegroundColor = ConsoleColor.White;
-                        }
-                        else
-                        {
-                            Console.ForegroundColor = ConsoleColor.Red;
-                            Console.WriteLine("Login failed.");
-                            Console.ForegroundColor = ConsoleColor.White;
-                        }
+                        
                         break;
                     case "b":
                         //Auth Test Fail
-                        try
-                        {
-                            bool loginResult = await new UserManager(options, logger).Login(new User { Username = "admin", Password = "wrongpassword" });
-                            if (loginResult)
-                            {
-                                Console.ForegroundColor = ConsoleColor.Green;
-                                Console.WriteLine("Login successful.");
-                                Console.ForegroundColor = ConsoleColor.White;
-                            }
-                        }
-                        catch
-                        {
-                            Console.ForegroundColor = ConsoleColor.Red;
-                            Console.WriteLine("Login failed.");
-                            Console.ForegroundColor = ConsoleColor.White;
-                        }
+                        
                         break;
                     case "c":
-                        //Load User
-                        User user = (await new UserManager(options, logger).LoadAsync()).FirstOrDefault()!;
-                        if (user != null)
-                        {
-                            Console.WriteLine($"User: {user.Username}");
-                        }
-                        else
-                        {
-                            Console.WriteLine("No user found.");
-                        }
+                        //Load Users
+                        getUsers(apiClient);
                         break;
                     case "d":
                         //FDC API test
@@ -132,6 +75,18 @@ internal class UIProgram
                         }
                         //Console.WriteLine($"Status Code: {statusCode}");
                         break;
+                    case "e":
+                        //Load Customers
+                        getCustomers(apiClient);
+                        break;
+                    case "f":
+                        //Load Foods
+                        getFoods(apiClient);
+                        break;
+                    case "g":
+                        //Load Entries
+                        getEntries(apiClient);
+                        break;
                     case "x":
                         //Exit
                         break;
@@ -153,12 +108,49 @@ internal class UIProgram
         Console.WriteLine("Select an operation:");
         Console.WriteLine("Auth Test Pass (a)");
         Console.WriteLine("Auth Test Fail (b)");
-        Console.WriteLine("Load User (c)");
+        Console.WriteLine("Load Users (c)");
         Console.WriteLine("FDC API Test (d)");
-        Console.WriteLine("Show API Key (e)");
+        Console.WriteLine("Load Customers (e)");
+        Console.WriteLine("Load Foods (f)");
+        Console.WriteLine("Load Entries (g)");
         Console.WriteLine("Exit (x)");
 
         string operation = Console.ReadLine()!;
         return operation;
+    }
+
+    private static void getUsers(ApiClient apiClient)
+    {
+        getEntities<User>(apiClient, "Username");
+    }
+
+    private static void getCustomers(ApiClient apiClient)
+    {
+        getEntities<Customer>(apiClient, "FirstName");
+    }
+
+    private static void getFoods(ApiClient apiClient)
+    {
+        getEntities<Food>(apiClient, "Description");
+    }
+
+    private static void getEntries(ApiClient apiClient)
+    {
+        getEntities<Entry>(apiClient, "Date");
+    }
+
+    private static void getEntities<T>(ApiClient apiClient, string displayField)
+    {
+        try
+        {
+            var entities = apiClient.GetList<T>(typeof(T).Name);
+            entities.ForEach(e => Console.WriteLine(e?.GetType().GetProperty(displayField)?.GetValue(e, null)?.ToString()));
+            Console.WriteLine();
+            //Console.ReadLine();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("Error: " + ex.Message);
+        }
     }
 }

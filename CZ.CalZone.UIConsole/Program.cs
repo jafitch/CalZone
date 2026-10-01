@@ -63,7 +63,7 @@ internal class UIProgram
 
                             Console.WriteLine($"Nutrients:");
 
-                            List<int> idList = new List<int> { 1003, 1004, 1005};
+                            List<int> idList = new List<int> { 1003, 1004, 1005, 1008};
 
                             foreach (var nutrient in food.foodNutrients.Where(n => idList.Contains(n.nutrientId)))
                             {

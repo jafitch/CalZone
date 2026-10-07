@@ -73,38 +73,7 @@ namespace FVTC.Utility
             return HttpStatusCode.BadRequest;
         }
 
-        public List<T> GetFromFoodDataCentral<T>(string apiKey, string query, int pageSize = 10)
-        {
-            try
-            {
-                using (var client = new HttpClient())
-                {
-                    string url = $"{BaseAddress}?query={Uri.EscapeDataString(query)}&pageSize={pageSize}&api_key={apiKey}";
-
-                    var response = client.GetAsync(url).Result;
-                    var result = response.Content.ReadAsStringAsync().Result;
-
-                    if (response.IsSuccessStatusCode)
-                    {
-                        var jsonData = JsonConvert.DeserializeObject<dynamic>(result);
-                        var foods = jsonData["foods"] as JArray;
-
-                        if (foods != null)
-                            return foods.ToObject<List<T>>();
-                        else
-                            return new List<T>();
-                    }
-                    else
-                    {
-                        throw new Exception($"FoodData Central API call failed: {response.StatusCode}");
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                throw new Exception($"Error calling FoodData Central API: {ex.Message}", ex);
-            }
-        }
+        
         /// <summary>
         /// Gets a list of items by performing an http get operation from an API controller
         /// </summary>

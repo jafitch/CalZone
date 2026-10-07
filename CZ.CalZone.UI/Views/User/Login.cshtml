@@ -33,29 +33,37 @@
 
 @{
     Layout = "~/Views/Shared/_Layout.cshtml";
-
-    <h2>Login</h2>
-    <form asp-action="Login">
-        <label for="username">Username</label>
-        <input id="username" asp-for="Username"/>
-
-        <label for="password">Password</label>
-        <input id="password" asp-for="Password"/>
-        <button type="submit">Login</button>
-    </form>
-
-    <h2>Register</h2>
-    <form asp-action="Register">
-        <label for="username">Username</label>
-        <input id="username" asp-for="Username"/>
-
-        <label for="password">Password</label>
-        <input id="password" asp-for="Password"/>
-
-        <label for="confirm-password">Confirm Password</label>
-        <input id="confirm-password" />
-        <button type="submit">Login</button>
-    </form>
-
-
 }
+
+    <section class="login-section">
+        <div class="login-section__greeting">
+            <h2>Welcome Back!</h2>
+            <img src="~/images/login-calzone.png" alt="Calzone mascot"/> 
+        </div>
+        <div class="login-section__form">
+            <h3>Log in to Calzone.</h3>
+            <form asp-controller="User" asp-action="Login" method="post">
+                <div>
+                    <label for="username">Username</label>
+                    <input id="username" asp-for="Username"/>
+                </div>
+                
+                <div>
+                    <label for="password">Password</label>
+                    <input id="password" asp-for="Password" Type="password"/>
+                </div>
+
+                <button type="submit">Login</button>
+            </form>
+
+            <a class="login-section__form--create"
+               asp-controller="User"
+               asp-action="Register">
+                Create an account
+            </a>
+        </div>
+    </section>
+
+    <div class="checkered-divider" aria-hidden="true"></div>
+
+

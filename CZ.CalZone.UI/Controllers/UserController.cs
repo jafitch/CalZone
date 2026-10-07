@@ -17,6 +17,12 @@ namespace CZ.CalZone.UI.Controllers
             _userManager = userManager;
         }
 
+        [HttpGet]
+        public IActionResult Register()
+        {
+            return View();
+        }
+
         public IActionResult Logout()
         {
             HttpContext?.Session.SetObject("user", null);

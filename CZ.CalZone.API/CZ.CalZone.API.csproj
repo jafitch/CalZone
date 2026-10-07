@@ -22,6 +22,7 @@
   <ItemGroup>
     <ProjectReference Include="..\CZ.CalZone.BL.Models\CZ.CalZone.BL.Models.csproj" />
     <ProjectReference Include="..\CZ.CalZone.BL\CZ.CalZone.BL.csproj" />
+    <ProjectReference Include="..\FVTC.Utility\FVTC.Utility.csproj" />
   </ItemGroup>
 
 </Project>

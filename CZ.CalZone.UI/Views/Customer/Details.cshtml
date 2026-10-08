@@ -1,26 +1,31 @@
 ﻿@model CZ.CalZone.BL.Models.Customer
 
 @{
-    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = ViewBag.Title ?? "Customer Details";
 }
 
-<div class="ms-2">
-    <dl class="row">
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.FirstName)
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.FirstName)
-        </dd>
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.LastName)
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.LastName)
-        </dd>
+<section class="crud">
+    <h2>@ViewBag.Title</h2>
+    <dl>
+        <dt>@Html.DisplayNameFor(model => model.FirstName)</dt>
+        <dd>@Html.DisplayFor(model => model.FirstName)</dd>
+        <dt>@Html.DisplayNameFor(model => model.LastName)</dt>
+        <dd>@Html.DisplayFor(model => model.LastName)</dd>
+        <dt>@Html.DisplayNameFor(model => model.Birthdate)</dt>
+        <dd>@Model.Birthdate.ToShortDateString()</dd>
+        <dt>@Html.DisplayNameFor(model => model.Email)</dt>
+        <dd>@Html.DisplayFor(model => model.Email)</dd>
+        <dt>@Html.DisplayNameFor(model => model.Phone)</dt>
+        <dd>@Html.DisplayFor(model => model.Phone)</dd>
+        <dt>@Html.DisplayNameFor(model => model.Weight)</dt>
+        <dd>@Html.DisplayFor(model => model.Weight)</dd>
+        <dt>@Html.DisplayNameFor(model => model.Height)</dt>
+        <dd>@Html.DisplayFor(model => model.Height)</dd>
+        <dt>@Html.DisplayNameFor(model => model.ActivityLevel)</dt>
+        <dd>@Html.DisplayFor(model => model.ActivityLevel)</dd>
     </dl>
-</div>
-<div class="m-2">
-    @Html.ActionLink("Edit", "Edit", new { id = Model.Id }) |
-    <a asp-action="Index">Back to List</a>
-</div>
+    <p>
+        <a asp-action="Edit" asp-route-id="@Model.Id">Edit</a> |
+        <a asp-action="Index">Back to List</a>
+    </p>
+</section>

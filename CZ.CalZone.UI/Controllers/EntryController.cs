@@ -1,82 +1,179 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using CZ.CalZone.PL.Data;
+using CZ.CalZone.PL.Entities;
+using CZ.CalZone.UI.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
 
 namespace CZ.CalZone.UI.Controllers
 {
     public class EntryController : Controller
     {
-        // GET: EntryController
-        public ActionResult Index()
+        private readonly EntryManager entryManager;
+        private readonly CustomerManager customerManager;
+        private readonly FoodManager foodManager;
+
+        public EntryController(DbContextOptions<CalZoneEntities> options, ILoggerFactory loggerFactory)
         {
-            return View();
+            entryManager = new EntryManager(options, loggerFactory.CreateLogger<EntryManager>());
+            customerManager = new CustomerManager(options, loggerFactory.CreateLogger<CustomerManager>());
+            foodManager = new FoodManager(options, loggerFactory.CreateLogger<FoodManager>());
         }
 
-        // GET: EntryController/Details/5
-        public ActionResult Details(int id)
+        private ActionResult? EnsureAuthenticated()
         {
-            return View();
+            if (!Authenticate.IsAuthenticated(HttpContext))
+            {
+                return RedirectToAction(nameof(UserController.Login), "User",
+                    new { returnUrl = $"{Request.Path}{Request.QueryString}" });
+            }
+
+            return null;
         }
 
-        // GET: EntryController/Create
-        public ActionResult Create()
+        private async Task LoadLookupsAsync(Guid? customerId = null, Guid? foodId = null)
         {
-            return View();
+            List<Customer> customers = await customerManager.LoadAsync();
+            List<Food> foods = await foodManager.LoadAsync();
+
+            ViewBag.CustomerId = new SelectList(
+                customers.Select(c => new { c.Id, Name = $"{c.FirstName} {c.LastName}" }),
+                "Id",
+                "Name",
+                customerId);
+
+            ViewBag.FoodId = new SelectList(
+                foods.Select(f => new { f.Id, Name = $"{f.ProductBrand} - {f.Description}" }),
+                "Id",
+                "Name",
+                foodId);
+
+            ViewBag.Meals = new SelectList(new[] { "Breakfast", "Lunch", "Dinner", "Snack", "Other" });
+            ViewBag.Customers = customers.ToDictionary(c => c.Id);
+            ViewBag.Foods = foods.ToDictionary(f => f.Id);
         }
 
-        // POST: EntryController/Create
+        public async Task<ActionResult> Index()
+        {
+            ActionResult? auth = EnsureAuthenticated();
+            if (auth != null) return auth;
+
+            ViewBag.Title = "Food Entries";
+            await LoadLookupsAsync();
+            return View(await entryManager.LoadAsync());
+        }
+
+        public async Task<ActionResult> Details(Guid id)
+        {
+            ActionResult? auth = EnsureAuthenticated();
+            if (auth != null) return auth;
+
+            ViewBag.Title = "Entry Details";
+            tblEntry row = await entryManager.LoadByIdAsync(id);
+            if (row == null) return NotFound();
+
+            await LoadLookupsAsync(row.CustomerId, row.FoodId);
+            return View(entryManager.Map<tblEntry, Entry>(row));
+        }
+
+        public async Task<ActionResult> Create()
+        {
+            ActionResult? auth = EnsureAuthenticated();
+            if (auth != null) return auth;
+
+            ViewBag.Title = "Create an Entry";
+            await LoadLookupsAsync();
+            return View(new Entry { Date = DateTime.Today, Quantity = 1, Meal = "Breakfast" });
+        }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Create(IFormCollection collection)
+        public async Task<ActionResult> Create(Entry entry)
         {
+            ActionResult? auth = EnsureAuthenticated();
+            if (auth != null) return auth;
+
             try
             {
+                await entryManager.InsertAsync(entry);
                 return RedirectToAction(nameof(Index));
             }
-            catch
+            catch (Exception ex)
             {
-                return View();
+                ViewBag.Title = "Create an Entry";
+                ViewBag.Error = ex.Message;
+                await LoadLookupsAsync(entry.CustomerId, entry.FoodId);
+                return View(entry);
             }
         }
 
-        // GET: EntryController/Edit/5
-        public ActionResult Edit(int id)
+        public async Task<ActionResult> Edit(Guid id)
         {
-            return View();
+            ActionResult? auth = EnsureAuthenticated();
+            if (auth != null) return auth;
+
+            ViewBag.Title = "Edit an Entry";
+            tblEntry row = await entryManager.LoadByIdAsync(id);
+            if (row == null) return NotFound();
+
+            Entry entry = entryManager.Map<tblEntry, Entry>(row);
+            await LoadLookupsAsync(entry.CustomerId, entry.FoodId);
+            return View(entry);
         }
 
-        // POST: EntryController/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Edit(int id, IFormCollection collection)
+        public async Task<ActionResult> Edit(Guid id, Entry entry)
         {
+            ActionResult? auth = EnsureAuthenticated();
+            if (auth != null) return auth;
+
             try
             {
+                entry.Id = id;
+                await entryManager.UpdateAsync(entry);
                 return RedirectToAction(nameof(Index));
             }
-            catch
+            catch (Exception ex)
             {
-                return View();
+                ViewBag.Title = "Edit an Entry";
+                ViewBag.Error = ex.Message;
+                await LoadLookupsAsync(entry.CustomerId, entry.FoodId);
+                return View(entry);
             }
         }
 
-        // GET: EntryController/Delete/5
-        public ActionResult Delete(int id)
+        public async Task<ActionResult> Delete(Guid id)
         {
-            return View();
+            ActionResult? auth = EnsureAuthenticated();
+            if (auth != null) return auth;
+
+            ViewBag.Title = "Delete an Entry";
+            tblEntry row = await entryManager.LoadByIdAsync(id);
+            if (row == null) return NotFound();
+
+            await LoadLookupsAsync(row.CustomerId, row.FoodId);
+            return View(entryManager.Map<tblEntry, Entry>(row));
         }
 
-        // POST: EntryController/Delete/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Delete(int id, IFormCollection collection)
+        public async Task<ActionResult> Delete(Guid id, Entry entry)
         {
+            ActionResult? auth = EnsureAuthenticated();
+            if (auth != null) return auth;
+
             try
             {
+                await entryManager.DeleteAsync(id);
                 return RedirectToAction(nameof(Index));
             }
-            catch
+            catch (Exception ex)
             {
-                return View();
+                ViewBag.Title = "Delete an Entry";
+                ViewBag.Error = ex.Message;
+                await LoadLookupsAsync(entry.CustomerId, entry.FoodId);
+                return View(entry);
             }
         }
     }

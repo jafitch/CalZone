@@ -1,0 +1,38 @@
+@model CZ.CalZone.BL.Models.User
+
+@{
+    ViewData["Title"] = ViewBag.Title ?? "Create User";
+}
+
+<section class="crud">
+    <h2>@ViewBag.Title</h2>
+    @if (ViewBag.Error != null)
+    {
+        <p class="error">@ViewBag.Error</p>
+    }
+    <form asp-action="Create">
+        <div asp-validation-summary="ModelOnly" class="error"></div>
+        <div class="form-group">
+            <label asp-for="Username"></label>
+            <input asp-for="Username" />
+            <span asp-validation-for="Username" class="error"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="Password"></label>
+            <input asp-for="Password" type="password" />
+            <span asp-validation-for="Password" class="error"></span>
+        </div>
+        <div class="form-group">
+            <input type="submit" value="Create" />
+        </div>
+    </form>
+    <p>
+        <a asp-action="Index">Back to List</a>
+    </p>
+</section>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

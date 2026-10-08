@@ -1,20 +1,27 @@
-﻿@model CZ.CalZone.BL.Models.Food
+@model CZ.CalZone.BL.Models.Food
 
 @{
-    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = ViewBag.Title ?? "Food Details";
 }
 
-<div class="ms-2">
-    <dl class="row">
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.ProductBrand)
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.ProductBrand)
-        </dd>
+<section class="crud">
+    <h2>@ViewBag.Title</h2>
+    <dl>
+        <dt>@Html.DisplayNameFor(model => model.ProductBrand)</dt>
+        <dd>@Html.DisplayFor(model => model.ProductBrand)</dd>
+        <dt>@Html.DisplayNameFor(model => model.Description)</dt>
+        <dd>@Html.DisplayFor(model => model.Description)</dd>
+        <dt>@Html.DisplayNameFor(model => model.Calories)</dt>
+        <dd>@Html.DisplayFor(model => model.Calories)</dd>
+        <dt>@Html.DisplayNameFor(model => model.Protein)</dt>
+        <dd>@Html.DisplayFor(model => model.Protein)</dd>
+        <dt>@Html.DisplayNameFor(model => model.Carbs)</dt>
+        <dd>@Html.DisplayFor(model => model.Carbs)</dd>
+        <dt>@Html.DisplayNameFor(model => model.Fats)</dt>
+        <dd>@Html.DisplayFor(model => model.Fats)</dd>
     </dl>
-</div>
-<div class="m-2">
-    @Html.ActionLink("Edit", "Edit", new { id = Model.Id }) |
-    <a asp-action="Index">Back to List</a>
-</div>
+    <p>
+        <a asp-action="Edit" asp-route-id="@Model.Id">Edit</a> |
+        <a asp-action="Index">Back to List</a>
+    </p>
+</section>

@@ -1,4 +1,5 @@
-﻿<!DOCTYPE html>
+﻿@using Microsoft.AspNetCore.Http
+<!DOCTYPE html>
 <html lang="en">
 @inject IHttpContextAccessor HttpContextAccessor
 <head>
@@ -51,14 +52,25 @@
         <h1><a asp-controller="Home" asp-action="Index">Calzone</a></h1>
         <nav>
             <div class="nav__utilities">
-                <a asp-controller="User" asp-action="Login">Login/Register</a>
-                <p>IMG</p>
+                @{
+                    var username = HttpContextAccessor.HttpContext?.Session.GetString("username");
+                    if (!string.IsNullOrWhiteSpace(username) && username != "null")
+                    {
+                        username = username.Replace("\"", "");
+                        <span>@username</span>
+                        <a asp-controller="User" asp-action="Logout">Logout</a>
+                    }
+                    else
+                    {
+                        <a asp-controller="User" asp-action="Login">Login/Register</a>
+                    }
+                }
             </div>
             <ul class="nav__pages">
                 <li><a asp-controller="Entry" asp-action="Index">Food Entry</a></li>
                 <li><a asp-controller="Customer" asp-action="Index">Customer</a></li>
                 <li><a asp-controller="Food" asp-action="Index">Food</a></li>
-                <li><a href="#">Page</a></li>
+                <li><a asp-controller="User" asp-action="Index">Users</a></li>
             </ul>
         </nav>
     </header>

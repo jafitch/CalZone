@@ -1,0 +1,74 @@
+@model CZ.CalZone.BL.Models.Customer
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+@{
+    ViewData["Title"] = ViewBag.Title ?? "Edit Customer";
+}
+
+<section class="crud">
+    <h2>@ViewBag.Title</h2>
+    @if (ViewBag.Error != null)
+    {
+        <p class="error">@ViewBag.Error</p>
+    }
+    <form asp-action="Edit">
+        <div asp-validation-summary="ModelOnly" class="error"></div>
+        <input type="hidden" asp-for="Id" />
+        <div class="form-group">
+            <label asp-for="FirstName"></label>
+            <input asp-for="FirstName" />
+            <span asp-validation-for="FirstName" class="error"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="LastName"></label>
+            <input asp-for="LastName" />
+            <span asp-validation-for="LastName" class="error"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="Birthdate"></label>
+            <input asp-for="Birthdate" type="date" />
+            <span asp-validation-for="Birthdate" class="error"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="Email"></label>
+            <input asp-for="Email" />
+            <span asp-validation-for="Email" class="error"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="Phone"></label>
+            <input asp-for="Phone" />
+            <span asp-validation-for="Phone" class="error"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="Weight"></label>
+            <input asp-for="Weight" />
+            <span asp-validation-for="Weight" class="error"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="Height"></label>
+            <input asp-for="Height" />
+            <span asp-validation-for="Height" class="error"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="ActivityLevel"></label>
+            <input asp-for="ActivityLevel" />
+            <span asp-validation-for="ActivityLevel" class="error"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="UserId">User</label>
+            <select asp-for="UserId" asp-items="@(ViewBag.UserId as SelectList)"></select>
+        </div>
+        <div class="form-group">
+            <input type="submit" value="Save" />
+        </div>
+    </form>
+    <p>
+        <a asp-action="Index">Back to List</a>
+    </p>
+</section>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

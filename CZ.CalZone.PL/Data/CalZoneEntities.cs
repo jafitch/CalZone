@@ -70,7 +70,7 @@ namespace CZ.CalZone.PL.Data
                 new tblUser { Id = userId[2], Username = "JordanJF", Password = GetHash("JordanJF") },
                 new tblUser { Id = userId[3], Username = "bfoote", Password = GetHash("maple") },
                 new tblUser { Id = userId[4], Username = "Other", Password = GetHash("Other") },
-                new tblUser { Id = userId[5], Username = "TylerH", Password = GetHash("TylerH") }
+                
             );
         }
 

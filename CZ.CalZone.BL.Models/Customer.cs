@@ -3,7 +3,7 @@
     public class Customer
     {
         public Guid Id { get; set; }
-        public string FirstName { get; set; }=null!;
+        public string FirstName { get; set;} = null!;
         public string LastName { get; set; } = null!;
         public int Weight { get; set; }
         public int Height { get; set; }
@@ -20,7 +20,7 @@
             if (Birthdate.Date > today.AddYears(-age)) age--;
             return age;
         }
-        public int BMR 
+        public int BMR
         {
             get
             {                 // Calculate BMR using the Mifflin-St Jeor Equation
@@ -53,6 +53,15 @@
                     _ => throw new InvalidOperationException("Activity level must be between 1 and 5.")
                 };
                 return (int)(BMR * activityMultiplier);
+            }
+        }
+        public int DailyCaloricIntake
+        {
+            get
+            {
+                // Calculate daily caloric intake based on TDEE and weight goal
+                // For simplicity, let's assume a weight loss goal of 500 calories deficit per day
+                return TDEE - 500;
             }
         }
     }

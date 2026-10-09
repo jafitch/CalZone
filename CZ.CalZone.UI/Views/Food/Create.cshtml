@@ -1,0 +1,58 @@
+@model CZ.CalZone.BL.Models.Food
+
+@{
+    ViewData["Title"] = ViewBag.Title ?? "Create Food";
+}
+
+<section class="crud">
+    <h2>@ViewBag.Title</h2>
+    @if (ViewBag.Error != null)
+    {
+        <p class="error">@ViewBag.Error</p>
+    }
+    <form asp-action="Create">
+        <div asp-validation-summary="ModelOnly" class="error"></div>
+        <div class="form-group">
+            <label asp-for="ProductBrand"></label>
+            <input asp-for="ProductBrand" />
+            <span asp-validation-for="ProductBrand" class="error"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="Description"></label>
+            <input asp-for="Description" />
+            <span asp-validation-for="Description" class="error"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="Calories"></label>
+            <input asp-for="Calories" />
+            <span asp-validation-for="Calories" class="error"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="Protein"></label>
+            <input asp-for="Protein" />
+            <span asp-validation-for="Protein" class="error"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="Carbs"></label>
+            <input asp-for="Carbs" />
+            <span asp-validation-for="Carbs" class="error"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="Fats"></label>
+            <input asp-for="Fats" />
+            <span asp-validation-for="Fats" class="error"></span>
+        </div>
+        <div class="form-group">
+            <input type="submit" value="Create" />
+        </div>
+    </form>
+    <p>
+        <a asp-action="Index">Back to List</a>
+    </p>
+</section>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

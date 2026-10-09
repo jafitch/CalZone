@@ -11,7 +11,7 @@ namespace CZ.CalZone.PL.Data
             optionsBuilder.ConfigureWarnings(warnings => warnings.Ignore(RelationalEventId.PendingModelChangesWarning));
         }
 
-        Guid[] userId = new Guid[6];
+        Guid[] userId = new Guid[4];
         Guid[] customerId = new Guid[5];
         Guid[] foodId = new Guid[5];
         Guid[] entryId = new Guid[8];

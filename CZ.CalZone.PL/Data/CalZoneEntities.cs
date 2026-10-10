@@ -11,7 +11,7 @@ namespace CZ.CalZone.PL.Data
             optionsBuilder.ConfigureWarnings(warnings => warnings.Ignore(RelationalEventId.PendingModelChangesWarning));
         }
 
-        Guid[] userId = new Guid[6];
+        Guid[] userId = new Guid[5];
         Guid[] customerId = new Guid[5];
         Guid[] foodId = new Guid[5];
         Guid[] entryId = new Guid[8];
@@ -69,8 +69,8 @@ namespace CZ.CalZone.PL.Data
                 new tblUser { Id = userId[1], Username = "smarin", Password = GetHash("maple") },
                 new tblUser { Id = userId[2], Username = "JordanJF", Password = GetHash("JordanJF") },
                 new tblUser { Id = userId[3], Username = "bfoote", Password = GetHash("maple") },
-                new tblUser { Id = userId[4], Username = "Other", Password = GetHash("Other") },
-                new tblUser { Id = userId[5], Username = "TylerH", Password = GetHash("TylerH") }
+                new tblUser { Id = userId[4], Username = "Other", Password = GetHash("Other") }
+                
             );
         }
 
@@ -96,6 +96,10 @@ namespace CZ.CalZone.PL.Data
                     .IsUnicode(false);
                 entity.Property(e => e.Weight).IsRequired();
                 entity.Property(e => e.Height).IsRequired();
+                entity.Property(e => e.Gender)
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
                 entity.Property(e => e.Birthdate).IsRequired();
                 entity.Property(e => e.Email)
                     .IsRequired()
@@ -121,6 +125,7 @@ namespace CZ.CalZone.PL.Data
                 LastName = "admin",
                 Weight = 180,
                 Height = 70,
+                Gender="Female",
                 Birthdate = new DateTime(1990, 1, 1),
                 Email = "admin@admin.com",
                 Phone = "9209999999",
@@ -135,6 +140,7 @@ namespace CZ.CalZone.PL.Data
                 LastName = "Marin",
                 Weight = 213,
                 Height = 75,
+                Gender = "Male",
                 Birthdate = new DateTime(1995, 3, 15),
                 Email = "steve.marin@example.com",
                 Phone = "9205879797",
@@ -149,6 +155,7 @@ namespace CZ.CalZone.PL.Data
                 LastName = "Fredericks",
                 Weight = 224,
                 Height = 69,
+                Gender = "Male",
                 Birthdate = new DateTime(2000, 7, 21),
                 Email = "jordan.fredericks@example.com",
                 Phone = "9201234567",
@@ -163,6 +170,7 @@ namespace CZ.CalZone.PL.Data
                 LastName = "Other",
                 Weight = 180,
                 Height = 70,
+                Gender = "Female",
                 Birthdate = new DateTime(1990, 1, 1),
                 Email = "other.other@example.com",
                 Phone = "9209876543",
@@ -170,19 +178,7 @@ namespace CZ.CalZone.PL.Data
                 UserId = userId[3]
             });
 
-            modelBuilder.Entity<tblCustomer>().HasData(new tblCustomer
-            {
-                Id = customerId[4],
-                FirstName = "Tyler",
-                LastName = "Hanson",
-                Weight = 205,
-                Height = 71,
-                Birthdate = new DateTime(2000, 6, 20),
-                Email = "tyler.hanson@example.com",
-                Phone = "9201234569",
-                ActivityLevel = 2,
-                UserId = userId[5]
-            });
+            
         }
 
         private void CreateFoods(ModelBuilder modelBuilder)

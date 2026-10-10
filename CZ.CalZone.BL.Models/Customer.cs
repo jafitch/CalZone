@@ -3,14 +3,66 @@
     public class Customer
     {
         public Guid Id { get; set; }
-        public string FirstName { get; set; }=null!;
+        public string FirstName { get; set;} = null!;
         public string LastName { get; set; } = null!;
         public int Weight { get; set; }
         public int Height { get; set; }
+        public string Gender { get; set; } = string.Empty;
         public DateTime Birthdate { get; set; }
         public string Email { get; set; } = null!;
         public string Phone { get; set; } = null!;
         public int ActivityLevel { get; set; }
         public Guid UserId { get; set; }
+        public int GetAge()
+        {
+            DateTime today = DateTime.Today;
+            int age = today.Year - Birthdate.Year;
+            if (Birthdate.Date > today.AddYears(-age)) age--;
+            return age;
+        }
+        public int BMR
+        {
+            get
+            {                 // Calculate BMR using the Mifflin-St Jeor Equation
+                if (Gender.ToLower() == "male")
+                {
+                    return (int)(10 * Weight + 6.25 * Height - 5 * GetAge() + 5);
+                }
+                else if (Gender.ToLower() == "female")
+                {
+                    return (int)(10 * Weight + 6.25 * Height - 5 * GetAge() - 161);
+                }
+                else
+                {
+                    throw new InvalidOperationException("Gender must be 'male' or 'female' to calculate BMR.");
+                }
+            }
+        }
+        public int TDEE
+        {
+            get
+            {
+                // Calculate TDEE based on BMR and activity level
+                double activityMultiplier = ActivityLevel switch
+                {
+                    1 => 1.2,    // Sedentary
+                    2 => 1.375,  // Lightly active
+                    3 => 1.55,   // Moderately active
+                    4 => 1.725,  // Very active
+                    5 => 1.9,    // Extra active
+                    _ => throw new InvalidOperationException("Activity level must be between 1 and 5.")
+                };
+                return (int)(BMR * activityMultiplier);
+            }
+        }
+        public int DailyCaloricIntake
+        {
+            get
+            {
+                // Calculate daily caloric intake based on TDEE and weight goal
+                // For simplicity, let's assume a weight loss goal of 500 calories deficit per day
+                return TDEE - 500;
+            }
+        }
     }
 }

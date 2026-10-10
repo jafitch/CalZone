@@ -11,8 +11,8 @@ namespace CZ.CalZone.PL.Data
             optionsBuilder.ConfigureWarnings(warnings => warnings.Ignore(RelationalEventId.PendingModelChangesWarning));
         }
 
-        Guid[] userId = new Guid[5];
-        Guid[] customerId = new Guid[4];
+        Guid[] userId = new Guid[6];
+        Guid[] customerId = new Guid[5];
         Guid[] foodId = new Guid[5];
         Guid[] entryId = new Guid[8];
 
@@ -69,7 +69,8 @@ namespace CZ.CalZone.PL.Data
                 new tblUser { Id = userId[1], Username = "smarin", Password = GetHash("maple") },
                 new tblUser { Id = userId[2], Username = "JordanJF", Password = GetHash("JordanJF") },
                 new tblUser { Id = userId[3], Username = "bfoote", Password = GetHash("maple") },
-                new tblUser { Id = userId[4], Username = "Other", Password = GetHash("Other") }
+                new tblUser { Id = userId[4], Username = "Other", Password = GetHash("Other") },
+                new tblUser { Id = userId[5], Username = "TylerH", Password = GetHash("TylerH") }
             );
         }
 
@@ -167,6 +168,20 @@ namespace CZ.CalZone.PL.Data
                 Phone = "9209876543",
                 ActivityLevel = 2,
                 UserId = userId[3]
+            });
+
+            modelBuilder.Entity<tblCustomer>().HasData(new tblCustomer
+            {
+                Id = customerId[4],
+                FirstName = "Tyler",
+                LastName = "Hanson",
+                Weight = 205,
+                Height = 71,
+                Birthdate = new DateTime(2000, 6, 20),
+                Email = "tyler.hanson@example.com",
+                Phone = "9201234569",
+                ActivityLevel = 2,
+                UserId = userId[5]
             });
         }
 

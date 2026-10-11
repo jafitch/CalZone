@@ -4,6 +4,7 @@ using CZ.CalZone.UI.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using Newtonsoft.Json;
 
 namespace CZ.CalZone.UI.Controllers
 {
@@ -51,6 +52,71 @@ namespace CZ.CalZone.UI.Controllers
             ViewBag.Meals = new SelectList(new[] { "Breakfast", "Lunch", "Dinner", "Snack", "Other" });
             ViewBag.Customers = customers.ToDictionary(c => c.Id);
             ViewBag.Foods = foods.ToDictionary(f => f.Id);
+        }
+
+        [HttpGet]
+        public async Task<IEnumerable<foods>> SearchFDC(string query)
+        {
+            HttpClient client = new HttpClient();
+
+            HttpRequestMessage request = new();
+            string adaptedQuery = query.Replace(" ", "%20");
+            
+            request.Method = HttpMethod.Get;
+            request.RequestUri = new Uri($"https://api.nal.usda.gov/fdc/v1/foods/search?query={adaptedQuery}&dataType=Branded&pageSize=25&pageNumber=1&sortBy=dataType.keyword&sortOrder=asc&api_key=fTzqE5B2NkdTKTKJrJvO1L27nEc8uR17xMdEMPX4");
+
+            HttpResponseMessage response = await client.SendAsync(request);
+            var responseString = await response.Content.ReadAsStringAsync();
+
+            var foodData = JsonConvert.DeserializeObject<FoodData>(responseString);
+            var foods = foodData?.foods ?? new List<foods>();
+            return foods;
+        }
+
+        [HttpPost]
+        public async Task<Guid> AddFoodFromFDC(string fdcId)
+        {
+            if (!Authenticate.IsAuthenticated(HttpContext))
+            {
+                return Guid.Empty;
+            }
+
+            //Check if id is a valid GUID, if it is, exit the method
+            if (Guid.TryParse(fdcId, out Guid guid))
+            {
+                return Guid.Empty;
+            }
+
+            //If the id is not a valid GUID, then we will call the FDC API to get the food data
+            HttpClient client = new HttpClient();
+            HttpRequestMessage request = new();
+            int parsedFDCid = int.Parse(fdcId);
+            request.Method = HttpMethod.Get;
+            request.RequestUri = new Uri($"https://api.nal.usda.gov/fdc/v1/food/{parsedFDCid}?nutrients=203&nutrients=204&nutrients=205&nutrients=208&api_key=fTzqE5B2NkdTKTKJrJvO1L27nEc8uR17xMdEMPX4");
+            HttpResponseMessage response = await client.SendAsync(request);
+            var responseString = await response.Content.ReadAsStringAsync();
+
+            var foods = JsonConvert.DeserializeObject<foods>(responseString);
+
+            //Create a new Food object and populate it with the data from the FDC API response
+            Food newFood = new Food
+            {
+                Id = Guid.NewGuid(),
+                Description = foods.description,
+                Calories = (int)(foods.foodNutrients.Where(n => n.nutrient.Number == "208")?.FirstOrDefault(n => n.nutrient.Number == "208")?.amount ?? 0),
+                Protein = (int)(foods.foodNutrients.Where(n => n.nutrient.Number == "203")?.FirstOrDefault(n => n.nutrient.Number == "203")?.amount ?? 0),
+                Carbs = (int)(foods.foodNutrients.Where(n => n.nutrient.Number == "205")?.FirstOrDefault(n => n.nutrient.Number == "205")?.amount ?? 0),
+                Fats = (int)(foods.foodNutrients.Where(n => n.nutrient.Number == "204")?.FirstOrDefault(n => n.nutrient.Number == "204")?.amount ?? 0)
+            };
+
+            if (foods.brandName != null)
+                newFood.ProductBrand = foods.brandName;
+            else if (foods.brandOwner != null)
+                newFood.ProductBrand = foods.brandOwner;
+            else
+                newFood.ProductBrand = "Unknown";
+
+            return await foodManager.InsertAsync(newFood);
         }
 
         public async Task<ActionResult> Index()

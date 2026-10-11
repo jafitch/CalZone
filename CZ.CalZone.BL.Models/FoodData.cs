@@ -13,7 +13,10 @@
         public string nutrientName { get; set; } = null!;
         public string nutrientNumber { get; set; } = null!;
         public string unitName { get; set; } = null!;
+        //Both value and amount are the same, value is from the search result, wheras amount is from searching by fdcId.
         public float value { get; set; }
+        public float amount { get; set; }
+        public Nutrient nutrient { get; set; } = null!;  // Changed from List<Nutrient> to Nutrient
     }
 
     public class foods
@@ -23,8 +26,17 @@
         public string dataType { get; set; } = null!;
         public string foodCategory { get; set; } = null!;
         public string brandOwner { get; set; } = null!;
+        public string brandName { get; set; } = null!;
         public string ingredients { get; set; } = null!;
 
         public List<foodNutrients> foodNutrients { get; set; } = new List<foodNutrients>();
+    }
+
+    public class Nutrient
+    {
+        public int Id { get; set; }
+        public string Name { get; set; } = null!;
+        public string Number { get; set; } = null!;
+        public string unitName { get; set; } = null!;
     }
 }

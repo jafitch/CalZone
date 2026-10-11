@@ -4,7 +4,6 @@
 @{
     ViewData["Title"] = ViewBag.Title ?? "Create Entry";
 }
-
 <section class="crud">
     <h2>@ViewBag.Title</h2>
     @if (ViewBag.Error != null)
@@ -29,7 +28,10 @@
         </div>
         <div class="form-group">
             <label asp-for="FoodId">Food</label>
-            <select asp-for="FoodId" asp-items="@(ViewBag.FoodId as SelectList)"></select>
+            <input type="text" id="foodSearch" placeholder="Search food..." />
+            <br />
+            <br />
+            <select id="FoodId" name="FoodId" asp-items="@(ViewBag.FoodId as SelectList)"></select>
         </div>
         <div class="form-group">
             <label asp-for="Quantity"></label>
@@ -49,4 +51,5 @@
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }
+    <script src="~/js/EntryCreate.js" type="text/javascript"></script>
 }

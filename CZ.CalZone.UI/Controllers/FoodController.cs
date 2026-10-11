@@ -26,6 +26,11 @@ namespace CZ.CalZone.UI.Controllers
             return null;
         }
 
+        public async Task<IEnumerable<Food>> GetFoods()
+        {
+            return await foodManager.LoadAsync();
+        }
+
         public async Task<ActionResult> Index()
         {
             ActionResult? auth = EnsureAuthenticated();

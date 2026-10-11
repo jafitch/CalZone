@@ -1,16 +1,25 @@
-﻿namespace CZ.CalZone.BL.Models
+﻿using System.ComponentModel;
+
+namespace CZ.CalZone.BL.Models
 {
     public class Customer
     {
         public Guid Id { get; set; }
+        [DisplayName("First Name")]
         public string FirstName { get; set;} = null!;
+        [DisplayName("Last Name")]
         public string LastName { get; set; } = null!;
+        [DisplayName("Weight (lbs)")]
         public int Weight { get; set; }
+        [DisplayName("Height (inches)")]
         public int Height { get; set; }
         public string Gender { get; set; } = string.Empty;
+        [DisplayName("Birth Date")]
         public DateTime Birthdate { get; set; }
         public string Email { get; set; } = null!;
+        [DisplayName("Phone Number")]
         public string Phone { get; set; } = null!;
+
         public int ActivityLevel { get; set; }
         public Guid UserId { get; set; }
         public int GetAge()

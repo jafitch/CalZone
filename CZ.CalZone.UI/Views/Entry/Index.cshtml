@@ -10,7 +10,8 @@
 <section class="crud">
     <h2>@ViewBag.Title</h2>
     <p>
-        <a asp-action="Create">Create New</a>
+        <a asp-action="Create">Create New</a> |
+        <a asp-action="Details">Previous Days</a>
     </p>
     <table>
         <thead>
@@ -24,7 +25,7 @@
             </tr>
         </thead>
         <tbody>
-            @foreach (var item in Model)
+            @foreach (var item in Model.Where(e => e.Date.Date == DateTime.Today))
             {
                 customers.TryGetValue(item.CustomerId, out var customer);
                 foods.TryGetValue(item.FoodId, out var food);
@@ -35,7 +36,6 @@
                     <td>@(food == null ? item.FoodId.ToString() : $"{food.ProductBrand} - {food.Description}")</td>
                     <td>@Html.DisplayFor(modelItem => item.Quantity)</td>
                     <td>
-                        <a asp-action="Details" asp-route-id="@item.Id">Previous Days</a> |
                         <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
                         <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
                     </td>

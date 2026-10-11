@@ -37,11 +37,14 @@
 
     <section class="login-section">
         <div class="login-section__greeting">
-            <h2>Welcome Back!</h2>
             <img src="~/images/login-calzone.png" alt="Calzone mascot"/> 
         </div>
         <div class="login-section__form">
-            <h3>Log in to Calzone.</h3>
+            <div>
+                <h2>Welcome Back!</h2>
+                <h3>Log in to Calzone.</h3>
+            </div>
+         
             <form asp-controller="User" asp-action="Login" method="post">
                 <div>
                     <label for="username">Username</label>
@@ -53,14 +56,19 @@
                     <input id="password" asp-for="Password" Type="password"/>
                 </div>
 
-                <button type="submit">Login</button>
+                <button type="submit">Log in</button>
             </form>
 
-            <a class="login-section__form--create"
-               asp-controller="User"
-               asp-action="Register">
-                Create an account
-            </a>
+            <span>
+                <p>New to Calzone?</p>
+
+                <a class="login-section__form--create"
+                   asp-controller="User"
+                   asp-action="Register">
+                    Create an account
+                </a>
+            </span>
+      
         </div>
     </section>
 

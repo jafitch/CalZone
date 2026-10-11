@@ -1,0 +1,38 @@
+﻿@model CZ.CalZone.BL.Models.Entry
+@using CZ.CalZone.BL.Models
+
+@{
+    ViewData["Title"] = ViewBag.Title ?? "Delete Entry";
+    var customers = ViewBag.Customers as Dictionary<Guid, Customer> ?? new Dictionary<Guid, Customer>();
+    var foods = ViewBag.Foods as Dictionary<Guid, Food> ?? new Dictionary<Guid, Food>();
+    customers.TryGetValue(Model.CustomerId, out var customer);
+    foods.TryGetValue(Model.FoodId, out var food);
+}
+
+<section class="crud">
+    <h2>@ViewBag.Title</h2>
+    @if (ViewBag.Error != null)
+    {
+        <p class="error">@ViewBag.Error</p>
+    }
+    <p>Are you sure you want to delete this entry?</p>
+    <dl>
+        <dt>@Html.DisplayNameFor(model => model.Date)</dt>
+        <dd>@Model.Date.ToShortDateString()</dd>
+        <dt>@Html.DisplayNameFor(model => model.Meal)</dt>
+        <dd>@Html.DisplayFor(model => model.Meal)</dd>
+        <dt>Customer</dt>
+        <dd>@(customer == null ? Model.CustomerId.ToString() : $"{customer.FirstName} {customer.LastName}")</dd>
+        <dt>Food</dt>
+        <dd>@(food == null ? Model.FoodId.ToString() : $"{food.ProductBrand} - {food.Description}")</dd>
+        <dt>@Html.DisplayNameFor(model => model.Quantity)</dt>
+        <dd>@Html.DisplayFor(model => model.Quantity)</dd>
+    </dl>
+    <form asp-action="Delete">
+        <input type="hidden" asp-for="Id" />
+        <input type="submit" value="Delete" />
+    </form>
+    <p>
+        <a asp-action="Index">Back to List</a>
+    </p>
+</section>

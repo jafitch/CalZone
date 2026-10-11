@@ -1,0 +1,46 @@
+﻿@model IEnumerable<CZ.CalZone.BL.Models.Entry>
+@using CZ.CalZone.BL.Models
+
+@{
+    ViewData["Title"] = ViewBag.Title ?? "Food Entries";
+    var customers = ViewBag.Customers as Dictionary<Guid, Customer> ?? new Dictionary<Guid, Customer>();
+    var foods = ViewBag.Foods as Dictionary<Guid, Food> ?? new Dictionary<Guid, Food>();
+}
+
+<section class="crud">
+    <h2>@ViewBag.Title</h2>
+    <p>
+        <a asp-action="Create">Create New</a>
+    </p>
+    <table>
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Meal</th>
+                <th>Customer</th>
+                <th>Food</th>
+                <th>Quantity</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                customers.TryGetValue(item.CustomerId, out var customer);
+                foods.TryGetValue(item.FoodId, out var food);
+                <tr>
+                    <td>@item.Date.ToShortDateString()</td>
+                    <td>@Html.DisplayFor(modelItem => item.Meal)</td>
+                    <td>@(customer == null ? item.CustomerId.ToString() : $"{customer.FirstName} {customer.LastName}")</td>
+                    <td>@(food == null ? item.FoodId.ToString() : $"{food.ProductBrand} - {food.Description}")</td>
+                    <td>@Html.DisplayFor(modelItem => item.Quantity)</td>
+                    <td>
+                        <a asp-action="Details" asp-route-id="@item.Id">Previous Days</a> |
+                        <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
+                        <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</section>

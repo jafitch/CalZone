@@ -1,0 +1,17 @@
+@model CZ.CalZone.BL.Models.User
+
+@{
+    ViewData["Title"] = ViewBag.Title ?? "User Details";
+}
+
+<section class="crud">
+    <h2>@ViewBag.Title</h2>
+    <dl>
+        <dt>@Html.DisplayNameFor(model => model.Username)</dt>
+        <dd>@Html.DisplayFor(model => model.Username)</dd>
+    </dl>
+    <p>
+        <a asp-action="Edit" asp-route-id="@Model.Id">Edit</a> |
+        <a asp-action="Index">Back to List</a>
+    </p>
+</section>

@@ -13,6 +13,7 @@
         public string nutrientName { get; set; } = null!;
         public string nutrientNumber { get; set; } = null!;
         public string unitName { get; set; } = null!;
+        public float value { get; set; }
     }
 
     public class foods

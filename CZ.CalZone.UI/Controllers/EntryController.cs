@@ -1,5 +1,6 @@
 ﻿using CZ.CalZone.PL.Data;
 using CZ.CalZone.PL.Entities;
+using CZ.CalZone.UI.Extensions;
 using CZ.CalZone.UI.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -13,6 +14,11 @@ namespace CZ.CalZone.UI.Controllers
         private readonly EntryManager entryManager;
         private readonly CustomerManager customerManager;
         private readonly FoodManager foodManager;
+
+        private User? GetLoggedInUser()
+        {
+            return HttpContext?.Session.GetObject<User>("user");
+        }
 
         public EntryController(DbContextOptions<CalZoneEntities> options, ILoggerFactory loggerFactory)
         {
@@ -32,10 +38,18 @@ namespace CZ.CalZone.UI.Controllers
             return null;
         }
 
-        private async Task LoadLookupsAsync(Guid? customerId = null, Guid? foodId = null)
+        private async Task LoadLookupsAsync(Guid? customerId = null, Guid? foodId = null, Guid? userId = null)
         {
             List<Customer> customers = await customerManager.LoadAsync();
             List<Food> foods = await foodManager.LoadAsync();
+
+            // Only show customers belonging to the logged-in user.
+            if (userId.HasValue)
+            {
+                customers = customers
+                    .Where(c => c.UserId == userId.Value)
+                    .ToList();
+            }
 
             ViewBag.CustomerId = new SelectList(
                 customers.Select(c => new { c.Id, Name = $"{c.FirstName} {c.LastName}" }),
@@ -129,17 +143,27 @@ namespace CZ.CalZone.UI.Controllers
             return View(await entryManager.LoadAsync());
         }
 
-        public async Task<ActionResult> Details(Guid id)
+        public async Task<ActionResult> Details()
         {
             ActionResult? auth = EnsureAuthenticated();
             if (auth != null) return auth;
 
-            ViewBag.Title = "Entry Details";
-            tblEntry row = await entryManager.LoadByIdAsync(id);
-            if (row == null) return NotFound();
+            User? user = GetLoggedInUser();
+            if (user == null)
+                return RedirectToAction("Login", "User");
 
-            await LoadLookupsAsync(row.CustomerId, row.FoodId);
-            return View(entryManager.Map<tblEntry, Entry>(row));
+            ViewBag.Title = "Previous Days";
+            await LoadLookupsAsync(userId: user.Id);
+
+            Dictionary<Guid, Customer> customers = ViewBag.Customers as Dictionary<Guid, Customer>
+                ?? new Dictionary<Guid, Customer>();
+
+            List<Entry> entries = (await entryManager.LoadAsync())
+                .Where(e => customers.ContainsKey(e.CustomerId) && e.Date.Date < DateTime.Today)
+                .OrderByDescending(e => e.Date)
+                .ToList();
+
+            return View(entries);
         }
 
         public async Task<ActionResult> Create()
@@ -147,9 +171,20 @@ namespace CZ.CalZone.UI.Controllers
             ActionResult? auth = EnsureAuthenticated();
             if (auth != null) return auth;
 
+            User? user = GetLoggedInUser();
+            if (user == null)
+                return RedirectToAction("Login", "User");
+
+            List<Customer> customers = await customerManager.LoadAsync();
+
+            Customer? customer = customers
+                .FirstOrDefault(c => c.UserId == user.Id);
+
             ViewBag.Title = "Create an Entry";
-            await LoadLookupsAsync();
-            return View(new Entry { Date = DateTime.Today, Quantity = 1, Meal = "Breakfast" });
+            await LoadLookupsAsync(
+                customer!.Id,
+                userId: user.Id);
+            return View(new Entry { Date = DateTime.Today, Quantity = 1, Meal = "Breakfast", CustomerId = customer.Id });
         }
 
         [HttpPost]
@@ -159,6 +194,33 @@ namespace CZ.CalZone.UI.Controllers
             ActionResult? auth = EnsureAuthenticated();
             if (auth != null) return auth;
 
+            User? user = GetLoggedInUser();
+            if (user == null)
+                return RedirectToAction("Login", "User");
+
+            List<Customer> customers = await customerManager.LoadAsync();
+
+            Customer? customer = customers
+                .FirstOrDefault(c => c.UserId == user.Id);
+
+            if (customer == null)
+                return NotFound("No customer profile found.");
+
+            // Force the entry to belong to the logged-in user.
+            entry.CustomerId = customer.Id;
+
+            if (!ModelState.IsValid)
+            {
+                ViewBag.Title = "Create an Entry";
+
+                await LoadLookupsAsync(
+                    customer.Id,
+                    entry.FoodId,
+                    user.Id);
+
+                return View(entry);
+            }
+
             try
             {
                 await entryManager.InsertAsync(entry);
@@ -167,8 +229,13 @@ namespace CZ.CalZone.UI.Controllers
             catch (Exception ex)
             {
                 ViewBag.Title = "Create an Entry";
-                ViewBag.Error = ex.Message;
-                await LoadLookupsAsync(entry.CustomerId, entry.FoodId);
+                ViewBag.Error = ex.InnerException?.Message ?? ex.Message;
+
+                await LoadLookupsAsync(
+                    customer.Id,
+                    entry.FoodId,
+                    user.Id);
+
                 return View(entry);
             }
         }

@@ -1,8 +1,8 @@
 ﻿using CZ.CalZone.PL.Data;
 using CZ.CalZone.PL.Entities;
+using CZ.CalZone.UI.Extensions;
 using CZ.CalZone.UI.Models;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 
 namespace CZ.CalZone.UI.Controllers
@@ -10,12 +10,15 @@ namespace CZ.CalZone.UI.Controllers
     public class CustomerController : Controller
     {
         private readonly CustomerManager customerManager;
-        private readonly UserManager userManager;
 
-        public CustomerController(DbContextOptions<CalZoneEntities> options, ILogger<CustomerManager> logger, UserManager userManager)
+        private User? GetLoggedInUser()
+        {
+            return HttpContext?.Session.GetObject<User>("user");
+        }
+
+        public CustomerController(DbContextOptions<CalZoneEntities> options, ILogger<CustomerManager> logger)
         {
             customerManager = new CustomerManager(options, logger);
-            this.userManager = userManager;
         }
 
         private ActionResult? EnsureAuthenticated()
@@ -29,19 +32,18 @@ namespace CZ.CalZone.UI.Controllers
             return null;
         }
 
-        private async Task LoadUsersAsync(Guid? selectedId = null)
-        {
-            List<User> users = await userManager.LoadAsync();
-            ViewBag.UserId = new SelectList(users, "Id", "Username", selectedId);
-        }
-
         public async Task<IActionResult> Index()
         {
             ActionResult? auth = EnsureAuthenticated();
             if (auth != null) return auth;
 
+            User? user = GetLoggedInUser();
+            if (user == null) return RedirectToAction(nameof(UserController.Login), "User");
+
             ViewBag.Title = "List of Customers";
-            return View(await customerManager.LoadAsync());
+            
+            var customers = await customerManager.LoadAsync();
+            return View(customers.Where(c=> c.UserId == user.Id).ToList());
         }
 
         public async Task<ActionResult> Details(Guid id)
@@ -49,9 +51,13 @@ namespace CZ.CalZone.UI.Controllers
             ActionResult? auth = EnsureAuthenticated();
             if (auth != null) return auth;
 
-            ViewBag.Title = "Customer Details";
+            User? user = GetLoggedInUser();
+            if (user == null) return RedirectToAction(nameof(UserController.Login), "User");
+
             tblCustomer row = await customerManager.LoadByIdAsync(id);
-            if (row == null) return NotFound();
+            if (row == null || row.UserId != user.Id) return NotFound();
+
+            ViewBag.Title = "Customer Details";
 
             return View(customerManager.Map<tblCustomer, Customer>(row));
         }
@@ -61,9 +67,16 @@ namespace CZ.CalZone.UI.Controllers
             ActionResult? auth = EnsureAuthenticated();
             if (auth != null) return auth;
 
+            User? user = GetLoggedInUser();
+            if (user == null)
+                return RedirectToAction("Login", "User");
+            
             ViewBag.Title = "Create a Customer";
-            await LoadUsersAsync();
-            return View(new Customer { Birthdate = DateTime.Today.AddYears(-20) });
+
+            return View(new Customer
+            {
+                UserId = user.Id
+            });
         }
 
         [HttpPost]
@@ -72,17 +85,22 @@ namespace CZ.CalZone.UI.Controllers
         {
             ActionResult? auth = EnsureAuthenticated();
             if (auth != null) return auth;
+            User? user = GetLoggedInUser();
+            if (user == null)
+                return RedirectToAction("Login", "User");
 
             try
             {
+                customer.UserId = user.Id;
+
                 await customerManager.InsertAsync(customer);
                 return RedirectToAction(nameof(Index));
             }
+
             catch (Exception ex)
             {
                 ViewBag.Title = "Create a Customer";
                 ViewBag.Error = ex.Message;
-                await LoadUsersAsync(customer.UserId);
                 return View(customer);
             }
         }
@@ -92,12 +110,17 @@ namespace CZ.CalZone.UI.Controllers
             ActionResult? auth = EnsureAuthenticated();
             if (auth != null) return auth;
 
-            ViewBag.Title = "Edit a Customer";
+            User? user = GetLoggedInUser();
+            if (user == null) return RedirectToAction(nameof(UserController.Login), "User");
+
             tblCustomer row = await customerManager.LoadByIdAsync(id);
-            if (row == null) return NotFound();
+
+            if (row == null || row.UserId != user.Id) return NotFound();
+
+            ViewBag.Title = "Edit a Customer";
+           
 
             Customer customer = customerManager.Map<tblCustomer, Customer>(row);
-            await LoadUsersAsync(customer.UserId);
             return View(customer);
         }
 
@@ -108,17 +131,24 @@ namespace CZ.CalZone.UI.Controllers
             ActionResult? auth = EnsureAuthenticated();
             if (auth != null) return auth;
 
+            User? user = GetLoggedInUser();
+            if (user == null) return RedirectToAction(nameof(UserController.Login), "User");
+
             try
             {
+                tblCustomer? existing = await customerManager.LoadByIdAsync(id);
+                if (existing == null || existing.UserId != user.Id) return NotFound();
                 customer.Id = id;
+                customer.UserId = user.Id;
+
                 await customerManager.UpdateAsync(customer);
+
                 return RedirectToAction(nameof(Index));
             }
             catch (Exception ex)
             {
                 ViewBag.Title = "Edit a Customer";
                 ViewBag.Error = ex.Message;
-                await LoadUsersAsync(customer.UserId);
                 return View(customer);
             }
         }
@@ -128,10 +158,13 @@ namespace CZ.CalZone.UI.Controllers
             ActionResult? auth = EnsureAuthenticated();
             if (auth != null) return auth;
 
-            ViewBag.Title = "Delete a Customer";
-            tblCustomer row = await customerManager.LoadByIdAsync(id);
-            if (row == null) return NotFound();
+            User? user = GetLoggedInUser();
+            if (user == null) return RedirectToAction(nameof(UserController.Login), "User");
 
+            tblCustomer row = await customerManager.LoadByIdAsync(id);
+            if (row == null || row.UserId != user.Id) return NotFound();
+
+            ViewBag.Title = "Delete a Customer";
             return View(customerManager.Map<tblCustomer, Customer>(row));
         }
 
@@ -142,9 +175,17 @@ namespace CZ.CalZone.UI.Controllers
             ActionResult? auth = EnsureAuthenticated();
             if (auth != null) return auth;
 
+            User? user = GetLoggedInUser();
+            if (user == null)
+                return RedirectToAction(nameof(UserController.Login), "User");
+
             try
             {
+                tblCustomer? existing = await customerManager.LoadByIdAsync(id);
+
+                if (existing == null || existing.UserId != user.Id) return NotFound();
                 await customerManager.DeleteAsync(id);
+
                 return RedirectToAction(nameof(Index));
             }
             catch (Exception ex)

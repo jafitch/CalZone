@@ -18,6 +18,7 @@
                 <th>@Html.DisplayNameFor(model => model.Phone)</th>
                 <th>@Html.DisplayNameFor(model => model.Weight)</th>
                 <th>@Html.DisplayNameFor(model => model.Height)</th>
+                <th>@Html.DisplayNameFor(model=> model.Gender)</th>
                 <th></th>
             </tr>
         </thead>
@@ -31,6 +32,7 @@
                     <td>@Html.DisplayFor(modelItem => item.Phone)</td>
                     <td>@Html.DisplayFor(modelItem => item.Weight)</td>
                     <td>@Html.DisplayFor(modelItem => item.Height)</td>
+                    <td>@Html.DisplayFor(modelItem => item.Gender)</td>
                     <td>
                         <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
                         <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |

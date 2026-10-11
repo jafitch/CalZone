@@ -35,43 +35,43 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-    <section class="login-section">
-        <div class="login-section__greeting">
-            <img src="~/images/login-calzone.png" alt="Calzone mascot"/> 
+<section class="login-section">
+    <div class="login-section__greeting">
+        <img src="~/images/login-calzone.png" alt="Calzone mascot" />
+    </div>
+    <div class="login-section__form">
+        <div>
+            <h2>Welcome Back!</h2>
+            <h3>Log in to Calzone.</h3>
         </div>
-        <div class="login-section__form">
+
+        <form asp-controller="User" asp-action="Login" method="post">
             <div>
-                <h2>Welcome Back!</h2>
-                <h3>Log in to Calzone.</h3>
+                <label for="username">Username</label>
+                <input id="username" asp-for="Username" />
             </div>
-         
-            <form asp-controller="User" asp-action="Login" method="post">
-                <div>
-                    <label for="username">Username</label>
-                    <input id="username" asp-for="Username"/>
-                </div>
-                
-                <div>
-                    <label for="password">Password</label>
-                    <input id="password" asp-for="Password" Type="password"/>
-                </div>
 
-                <button type="submit">Log in</button>
-            </form>
+            <div>
+                <label for="password">Password</label>
+                <input id="password" asp-for="Password" Type="password" />
+            </div>
 
-            <span>
-                <p>New to Calzone?</p>
+            <button type="submit">Log in</button>
+        </form>
 
-                <a class="login-section__form--create"
-                   asp-controller="User"
-                   asp-action="Register">
-                    Create an account
-                </a>
-            </span>
-      
-        </div>
-    </section>
+        <span>
+            <p>New to Calzone?</p>
 
-    <div class="checkered-divider" aria-hidden="true"></div>
+            <a class="login-section__form--create"
+               asp-controller="User"
+               asp-action="Register">
+                Create an account
+            </a>
+        </span>
+
+    </div>
+</section>
+
+<div class="checkered-divider" aria-hidden="true"></div>
 
 

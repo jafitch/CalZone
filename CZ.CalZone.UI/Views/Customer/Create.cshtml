@@ -1,0 +1,85 @@
+@model CZ.CalZone.BL.Models.Customer
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+@{
+    ViewData["Title"] = ViewBag.Title ?? "Create Customer";
+}
+
+<section class="crud">
+    <h2>@ViewBag.Title</h2>
+    @if (ViewBag.Error != null)
+    {
+        <p class="error">@ViewBag.Error</p>
+    }
+    <form asp-action="Create">
+        <div asp-validation-summary="ModelOnly" class="error"></div>
+        <div class="form-group">
+            <label asp-for="FirstName"></label>
+            <input asp-for="FirstName" />
+            <span asp-validation-for="FirstName" class="error"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="LastName"></label>
+            <input asp-for="LastName" />
+            <span asp-validation-for="LastName" class="error"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="Birthdate"></label>
+            <input asp-for="Birthdate" type="date" />
+            <span asp-validation-for="Birthdate" class="error"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="Email"></label>
+            <input asp-for="Email" />
+            <span asp-validation-for="Email" class="error"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="Phone"></label>
+            <input asp-for="Phone" />
+            <span asp-validation-for="Phone" class="error"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="Weight"></label>
+            <input asp-for="Weight" />
+            <span asp-validation-for="Weight" class="error"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="Height"></label>
+            <input asp-for="Height" />
+            <span asp-validation-for="Height" class="error"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="Gender"></label>
+            <select asp-for="Gender">
+                <option value="">-- Select --</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+            </select>
+            <span asp-validation-for="Gender" class="error"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="ActivityLevel"></label>
+            <select asp-for="ActivityLevel">
+                <option value="">-- Select --</option>
+                <option value="1">Sedentary (Office Job)</option>
+                <option value="2">Light Exercise (1-2 Days a Week) </option>
+                <option value="3">Moderate Exercise (3-5 Days a Week) </option>
+                <option value="4">Heavy Exercise (6-7 Days a Week) </option>
+                <option value="5">Athlete(2x Per Day)</option>
+            </select>
+            <span asp-validation-for="ActivityLevel" class="error"></span>
+        </div>
+        <div class="form-group">
+            <input type="submit" value="Create" />
+        </div>
+    </form>
+    <p>
+        <a asp-action="Index">Back to List</a>
+    </p>
+</section>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

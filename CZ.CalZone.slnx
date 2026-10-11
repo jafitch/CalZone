@@ -9,4 +9,6 @@
   <Project Path="CZ.CalZone.PL/CZ.CalZone.PL.csproj" />
   <Project Path="CZ.CalZone.UI.Test/CZ.CalZone.UI.Test.csproj" />
   <Project Path="CZ.CalZone.UI/CZ.CalZone.UI.csproj" />
+  <Project Path="CZ.CalZone.UIConsole/CZ.CalZone.UIConsole.csproj" Id="f82768e2-0090-4db9-857f-388e5b4571e9" />
+  <Project Path="FVTC.Utility/FVTC.Utility.csproj" Id="a80413ee-1ee7-4ac8-8f88-20b13a1b2540" />
 </Solution>

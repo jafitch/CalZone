@@ -1,16 +1,84 @@
-﻿namespace CZ.CalZone.BL.Models
+﻿using System.ComponentModel;
+
+namespace CZ.CalZone.BL.Models
 {
     public class Customer
     {
         public Guid Id { get; set; }
-        public string FirstName { get; set; }=null!;
+        [DisplayName("First Name")]
+        public string FirstName { get; set;} = null!;
+        [DisplayName("Last Name")]
         public string LastName { get; set; } = null!;
+        [DisplayName("Weight (lbs)")]
         public int Weight { get; set; }
+        [DisplayName("Height (inches)")]
         public int Height { get; set; }
+        public string Gender { get; set; } = string.Empty;
+        [DisplayName("Birth Date")]
         public DateTime Birthdate { get; set; }
         public string Email { get; set; } = null!;
+        [DisplayName("Phone Number")]
         public string Phone { get; set; } = null!;
+
         public int ActivityLevel { get; set; }
         public Guid UserId { get; set; }
+        public int GetAge()
+        {
+            DateTime today = DateTime.Today;
+            int age = today.Year - Birthdate.Year;
+            if (Birthdate.Date > today.AddYears(-age)) age--;
+            return age;
+        }
+        public int BMR
+        {
+            get
+            {                 // Calculate BMR using the Mifflin-St Jeor Equation
+                string genderLower = Gender?.ToLower()?.Trim() ?? string.Empty;
+
+                if (string.IsNullOrWhiteSpace(genderLower))
+                {
+                    // Return 0 or a default value instead of throwing
+                    return 0;
+                }
+                if (genderLower== "male")
+                {
+                    return (int)(10 * Weight + 6.25 * Height - 5 * GetAge() + 5);
+                }
+                else if (genderLower == "female")
+                {
+                    return (int)(10 * Weight + 6.25 * Height - 5 * GetAge() - 161);
+                }
+                else
+                {
+                    throw new InvalidOperationException("Gender must be 'male' or 'female' to calculate BMR.");
+                }
+            }
+        }
+        public int TDEE
+        {
+            get
+            {
+                // Calculate TDEE based on BMR and activity level
+                double activityMultiplier = ActivityLevel switch
+                {
+                    1 => 1.2,    // Sedentary
+                    2 => 1.375,  // Lightly active
+                    3 => 1.55,   // Moderately active
+                    4 => 1.725,  // Very active
+                    5 => 1.9,    // Extra active
+                    _ => 0
+                };
+                return (int)(BMR * activityMultiplier);
+            }
+        }
+        public int DailyCaloricIntake
+        {
+            get
+            {
+                // Calculate daily caloric intake based on TDEE and weight goal
+                // For simplicity, let's assume a weight loss goal of 500 calories deficit per day
+                return TDEE - 500;
+            }
+        }
     }
 }

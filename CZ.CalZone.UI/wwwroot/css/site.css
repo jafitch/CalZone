@@ -146,12 +146,6 @@ footer {
     font-weight: 700;
 }
 
-
-
-
-
-
-
 .login-section {
     margin: 0 auto;
     display: grid;
@@ -231,4 +225,74 @@ footer {
             }
         }
     }
+}
+
+.crud {
+    padding: 0 3.5rem 4rem;
+    font-family: "source-sans-3", sans-serif;
+    color: var(--color-espresso);
+}
+
+    .crud h2 {
+        color: var(--color-tomato);
+        font-family: "roca", sans-serif;
+        margin-bottom: 1rem;
+    }
+
+    .crud table {
+        width: 100%;
+        border-collapse: collapse;
+        background: #fff;
+    }
+
+    .crud th,
+    .crud td {
+        padding: 0.6rem 0.8rem;
+        border-bottom: 1px solid var(--color-sauce);
+        text-align: left;
+    }
+
+    .crud a {
+        color: var(--color-basil);
+    }
+
+    .crud .form-group {
+        margin-bottom: 0.75rem;
+    }
+
+    .crud label {
+        display: block;
+        margin-bottom: 0.25rem;
+    }
+
+    .crud input,
+    .crud select {
+        width: 100%;
+        max-width: 28rem;
+        padding: 0.4rem;
+    }
+
+        .crud input[type=submit],
+        .crud button {
+            background: var(--color-tomato);
+            color: #fff;
+            border: none;
+            padding: 0.45rem 1.2rem;
+            cursor: pointer;
+            width: auto;
+        }
+
+    .crud dl {
+        display: grid;
+        grid-template-columns: 10rem 1fr;
+        gap: 0.4rem 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .crud dt {
+        font-weight: 700;
+    }
+
+.error {
+    color: var(--color-tomato);
 }

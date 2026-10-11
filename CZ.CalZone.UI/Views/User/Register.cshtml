@@ -6,11 +6,14 @@
 
 <section class="login-section">
         <div class="login-section__greeting">
-            <h2>Let's Get Started!</h2>
             <img src="~/images/login-calzone.png" alt="Calzone mascot"/> 
         </div>
         <div class="login-section__form">
+        <div>
+            <h2>Let's Get Started!</h2>
             <h3>Create an account</h3>
+        </div>
+        
             <form asp-controller="User" asp-action="Register" method="post">
                 <div>
                     <label for="username">Username</label>
@@ -27,14 +30,18 @@
                     <input id="confirmPassword" name="confirmPassword" Type="password"/>
                 </div>
 
-                <button type="submit">Login</button>
+                <button type="submit">Create Account</button>
             </form>
 
+        <span>
+            <p>Already have an account?</p>
             <a class="login-section__form--create"
                asp-controller="User"
                asp-action="Login">
-                Login
+                Log in
             </a>
+        </span>
+            
         </div>
     </section>
 

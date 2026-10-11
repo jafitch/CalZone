@@ -1,0 +1,41 @@
+﻿@model CZ.CalZone.BL.Models.User
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section class="login-section">
+        <div class="login-section__greeting">
+            <h2>Let's Get Started!</h2>
+            <img src="~/images/login-calzone.png" alt="Calzone mascot"/> 
+        </div>
+        <div class="login-section__form">
+            <h3>Create an account</h3>
+            <form asp-controller="User" asp-action="Register" method="post">
+                <div>
+                    <label for="username">Username</label>
+                    <input id="username" asp-for="Username"/>
+                </div>
+                
+                <div>
+                    <label for="password">Password</label>
+                    <input id="password" asp-for="Password" Type="password"/>
+                </div>
+
+                <div>
+                    <label for="confirmPassword">Confirm Password</label>
+                    <input id="confirmPassword" name="confirmPassword" Type="password"/>
+                </div>
+
+                <button type="submit">Login</button>
+            </form>
+
+            <a class="login-section__form--create"
+               asp-controller="User"
+               asp-action="Login">
+                Login
+            </a>
+        </div>
+    </section>
+
+    <div class="checkered-divider" aria-hidden="true"></div>

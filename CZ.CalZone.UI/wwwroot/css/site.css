@@ -242,7 +242,7 @@ footer {
     }
 }
 
-/*.crud {
+.crud {
     padding: 0 3.5rem 4rem;
     font-family: "source-sans-3", sans-serif;
     color: var(--color-espresso);
@@ -310,4 +310,4 @@ footer {
 
 .error {
     color: var(--color-tomato);
-}*/
+}

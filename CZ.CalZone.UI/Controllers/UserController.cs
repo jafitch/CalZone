@@ -49,6 +49,20 @@ namespace CZ.CalZone.UI.Controllers
         [HttpPost]
         public async Task<IActionResult> Login(User user)
         {
+            ViewBag.Title = "Login";
+
+            if (string.IsNullOrWhiteSpace(user.Username))
+            {
+                ViewBag.Error = "Enter your username.";
+                return View(user);
+            }
+
+            if (string.IsNullOrWhiteSpace(user.Password))
+            {
+                ViewBag.Error = "Enter your password.";
+                return View(user);
+            }
+
             try
             {
                 bool result = await userManager.Login(user);
@@ -69,10 +83,14 @@ namespace CZ.CalZone.UI.Controllers
 
                 return RedirectToAction(nameof(Index), "Home");
             }
-            catch (Exception ex)
+            catch (LoginFailureException)
             {
-                ViewBag.Title = "Login";
-                ViewBag.Error = ex.Message;
+                ViewBag.Error = "Invalid username or password.";
+                return View(user);
+            }
+            catch (Exception)
+            {
+                ViewBag.Error = "Unkown error. Please contact support.";
                 return View(user);
             }
         }
@@ -81,13 +99,31 @@ namespace CZ.CalZone.UI.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Register(User user, string confirmPassword)
         {
-            ViewBag.Title = "Login";
+            ViewBag.Title = "Create account";
             try
             {
-                if (string.IsNullOrWhiteSpace(user.Password) || user.Password != confirmPassword)
+                if (string.IsNullOrWhiteSpace(user.Username))
                 {
-                    ViewBag.Error = "Password and confirm password must match.";
-                    return View(nameof(Login), user);
+                    ViewBag.Error = "Enter a username.";
+                    return View(user);
+                }
+
+                if (string.IsNullOrWhiteSpace(user.Password))
+                {
+                    ViewBag.Error = "Enter a password.";
+                    return View(user);
+                }
+
+                if (string.IsNullOrWhiteSpace(confirmPassword))
+                {
+                    ViewBag.Error = "Confirm your password.";
+                    return View(user);
+                }
+
+                if (user.Password != confirmPassword)
+                {
+                    ViewBag.Error = "Passwords don’t match. Please try again.";
+                    return View(user);
                 }
 
                 user.Password = UserManager.GetHash(user.Password);
@@ -95,10 +131,10 @@ namespace CZ.CalZone.UI.Controllers
                 ViewBag.Message = "Account created. You can log in now.";
                 return View(nameof(Login), new User { Username = user.Username });
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                ViewBag.Error = ex.Message;
-                return View(nameof(Login), user);
+                ViewBag.Error = "Unkown error. Please contact support";
+                return View(user);
             }
         }
 

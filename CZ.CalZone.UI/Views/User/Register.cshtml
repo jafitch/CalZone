@@ -30,7 +30,13 @@
                 <input id="confirmPassword" name="confirmPassword" Type="password" />
             </div>
 
-            <button type="submit">Create Account</button>
+            <div>
+                @if (!string.IsNullOrEmpty(ViewBag.Error))
+                {
+                    <p class="field-error" role="alert">@ViewBag.Error</p>
+                }
+                <button type="submit">Create Account</button>
+            </div>
         </form>
 
         <span>

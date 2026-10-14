@@ -1,4 +1,5 @@
 ﻿@using Microsoft.AspNetCore.Http
+@using CZ.CalZone.UI.Extensions
 <!DOCTYPE html>
 <html lang="en">
 @inject IHttpContextAccessor HttpContextAccessor
@@ -48,30 +49,63 @@
         </nav>
     </header> *@
 
+    @{
+        var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    }
+
     <header>
-        <h1><a asp-controller="Home" asp-action="Index">Calzone</a></h1>
+        <h1>
+            <a asp-controller="Home" asp-action="Index">Calzone</a>
+        </h1>
+
         <nav>
-            <div class="nav__utilities">
-                @{
-                    var username = HttpContextAccessor.HttpContext?.Session.GetString("username");
-                    if (!string.IsNullOrWhiteSpace(username) && username != "null")
-                    {
-                        username = username.Replace("\"", "");
-                        <span>@username</span>
-                        <a asp-controller="User" asp-action="Logout">Logout</a>
-                    }
-                    else
-                    {
-                        <a asp-controller="User" asp-action="Login">Login/Register</a>
-                    }
-                }
-            </div>
-            <ul class="nav__pages">
-                <li><a asp-controller="Entry" asp-action="Index">Food Entry</a></li>
-                <li><a asp-controller="Customer" asp-action="Index">Customer</a></li>
-                <li><a asp-controller="Food" asp-action="Index">Food</a></li>
-                <li><a asp-controller="User" asp-action="Index">Users</a></li>
-            </ul>
+            @if (Authenticate.IsAuthenticated(Context))
+            {
+                <div class="nav__utilities">
+                    <span id="user-greeting">
+                        <span id="time-greeting">Welcome</span>,&nbsp;
+                        <span class="utility-username">@Context.Session.GetString("username")</span>
+                    </span>
+
+                    <a asp-controller="User" asp-action="Logout">Log out</a>
+                </div>
+
+                <ul class="nav__pages">
+                    <li>
+                        <a asp-controller="Entry" asp-action="Index"
+                           class="@(currentController == "Entry" ? "is-active" : "")">
+                            Food Entry
+                        </a>
+                    </li>
+                    <li>
+                        <a asp-controller="Customer" asp-action="Index"
+                           class="@(currentController == "Customer" ? "is-active" : "")">
+                            Customer
+                        </a>
+                    </li>
+                    <li>
+                        <a asp-controller="Food" asp-action="Index"
+                           class="@(currentController == "Food" ? "is-active" : "")">
+                            Food
+                        </a>
+                    </li>
+                    <li>
+                        <a asp-controller="User" asp-action="Index"
+                           class="@(currentController == "User" ? "is-active" : "")">
+                            Users
+                        </a>
+                    </li>
+                </ul>
+            }
+            else
+            {
+                <div class="nav__account">
+                    <a asp-controller="User" asp-action="Login">Log in</a>
+                    <a class="nav__signup"
+                       asp-controller="User"
+                       asp-action="Register">Create account</a>
+                </div>
+            }
         </nav>
     </header>
     @* <div class="container"> *@
@@ -87,5 +121,23 @@
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
+
+    <script>
+            const greeting = document.getElementById("time-greeting");
+
+            if (greeting) {
+                const hour = new Date().getHours();
+
+                if (hour < 5) {
+                    greeting.textContent = "Welcome";
+                } else if (hour < 12) {
+                    greeting.textContent = "Good morning";
+                } else if (hour < 17) {
+                    greeting.textContent = "Good afternoon";
+                } else {
+                    greeting.textContent = "Good evening";
+                }
+            }
+    </script>
 </body>
 </html>

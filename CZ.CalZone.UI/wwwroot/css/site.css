@@ -63,7 +63,7 @@ header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 1rem 3.5rem;
+    padding: 1.2rem 3.5rem;
     margin-bottom: 4rem;
 
     h1 {
@@ -81,6 +81,7 @@ header {
         display: flex;
         flex-direction: column;
         align-items: end;
+        gap: .5rem;
 
         .nav__utilities {
             display: flex;
@@ -103,6 +104,84 @@ header {
             }
         }
     }
+}
+
+header .nav__account {
+    display: flex;
+    align-items: center;
+    gap: 1.75rem;
+}
+
+header .nav__account > a {
+    font-family: "source-sans-3", sans-serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--color-tomato);
+    text-decoration: none;
+}
+
+header .nav__account > .nav__signup {
+    padding: 0.7rem 1.2rem;
+    background: transparent;
+    color: var(--color-tomato);
+    border: 1.5px solid var(--color-tomato);
+    border-radius: 5px;
+}
+
+header .nav__account > a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+header .nav__account > .nav__signup:hover {
+    background: var(--color-tomato);
+    color: var(--color-cream);
+    text-decoration: none;
+}
+
+header .nav__account > a:focus-visible {
+    outline: 2px solid var(--color-espresso);
+    outline-offset: 4px;
+}
+
+header .nav__utilities {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+    font-family: "source-sans-3", sans-serif;
+    font-size: 0.95rem;
+    color: var(--color-espresso);
+}
+
+header .nav__utilities .utility-username {
+font-weight: 700;
+text-transform: capitalize;
+}
+
+header .nav__utilities > a {
+padding-left: 1rem;
+border-left: 1px solid var(--color-sauce);
+color: var(--color-tomato);
+font-weight: 600;
+text-decoration: none;
+}
+
+header .nav__utilities > a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+header .nav__utilities > a:focus-visible {
+    outline: 2px solid var(--color-tomato);
+    outline-offset: 4px;
+}
+
+header .nav__pages a.is-active {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
 }
 
 .welcome {

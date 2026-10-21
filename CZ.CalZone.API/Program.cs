@@ -1,3 +1,5 @@
+using CZ.CalZone.API.Helpers;
+using CZ.CalZone.API.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Serilog;
@@ -15,6 +17,10 @@ public class Program
             options.UseLazyLoadingProxies();
         });
 
+        // configure strongly typed settings object
+        builder.Services.Configure<AppSettings>(builder.Configuration.GetSection("AppSettings"));
+        // configure DI for application services
+        builder.Services.AddScoped<IUserService, UserService>();
 
         builder.Services.AddControllers();
         // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
@@ -39,6 +45,8 @@ public class Program
 
         var app = builder.Build();
 
+        app.Logger.LogInformation("API Starting Up");
+
         // Configure the HTTP request pipeline.
         if (app.Environment.IsDevelopment())
         {
@@ -46,6 +54,7 @@ public class Program
             app.UseSwaggerUI();
         }
 
+        app.UseMiddleware<JwtMiddleware>();
         app.UseHttpsRedirection();
 
         app.UseAuthorization();

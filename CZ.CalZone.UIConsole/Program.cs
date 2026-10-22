@@ -22,11 +22,40 @@ internal class UIProgram
                 {
                     case "a":
                         //Auth Test Pass
-                        
+                        try
+                        {
+                            var result = apiClient.Authenticate("admin", "admin");
+                            Console.ForegroundColor = ConsoleColor.Blue;
+                            Console.WriteLine();
+                            Console.WriteLine($"Authenticate: {result}");
+                            Console.WriteLine($"Token: {apiClient.Token}");
+                            Console.WriteLine();
+                            Console.ForegroundColor = ConsoleColor.White;
+                        }
+                        catch (Exception ex)
+                        {
+                            Console.ForegroundColor = ConsoleColor.Red;
+                            Console.WriteLine();
+                            Console.WriteLine($"Authenticate failed: {ex.Message}");
+                            Console.WriteLine();
+                            Console.ForegroundColor = ConsoleColor.White;
+                        }
                         break;
                     case "b":
                         //Auth Test Fail
-                        
+                        try
+                        {
+                            var result = apiClient.Authenticate("admin", "wrongpass");
+                            Console.WriteLine($"Authenticate: {result}");
+                        }
+                        catch (Exception ex)
+                        {
+                            Console.ForegroundColor = ConsoleColor.Red;
+                            Console.WriteLine();
+                            Console.WriteLine($"Authenticate failed: {ex.Message}");
+                            Console.WriteLine();
+                            Console.ForegroundColor = ConsoleColor.White;
+                        }
                         break;
                     case "c":
                         //Load Users

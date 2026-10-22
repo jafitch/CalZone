@@ -20,13 +20,13 @@ namespace FVTC.Utility
             BaseAddress = new Uri(baseAddress);
         }
 
-        private HttpStatusCode GetToken(string userid, string password)
+        private HttpStatusCode GetToken(string username, string password)
         {
             HttpClient client = new HttpClient();
             client.BaseAddress = BaseAddress;
 
             var user = new Dictionary<string, string>();
-            user.Add("userid", userid);
+            user.Add("username", username);
             user.Add("password", password);
 
             Token = string.Empty;
@@ -44,7 +44,7 @@ namespace FVTC.Utility
                 loggedInUser = new User
                 {
                     Id = Guid.Parse(values["id"]),
-                    Username = values["userId"],
+                    Username = values["username"],
                 };
 
             }

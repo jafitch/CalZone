@@ -1,4 +1,6 @@
-﻿namespace CZ.CalZone.API.Controllers
+﻿using CZ.CalZone.API.Helpers;
+
+namespace CZ.CalZone.API.Controllers
 {
     // T - Entity type - Customer
     // U - Manager Type - CustomerManager
@@ -28,7 +30,6 @@
             }
             catch (Exception ex)
             {
-
                 return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
             }
         }
@@ -46,6 +47,7 @@
             }
         }
 
+        [Authorize]
         [HttpPost("{rollback?}")]
         public async Task<ActionResult> Post([FromBody] T entity, bool rollback = false)
         {
@@ -63,6 +65,7 @@
             }
         }
 
+        [Authorize]
         [HttpPut("{id}/{rollback?}")]
         public async Task<ActionResult> Put(Guid id, [FromBody] T entity, bool rollback = false)
         {
@@ -82,6 +85,7 @@
             }
         }
 
+        [Authorize]
         [HttpDelete("{id}/{rollback?}")]
         public async Task<ActionResult> Delete(Guid id, bool rollback = false)
         {

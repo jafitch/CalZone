@@ -21,6 +21,10 @@
                 <th>Customer</th>
                 <th>Food</th>
                 <th>Quantity</th>
+                <th>Calories</th>
+                <th>Carbs (g)</th>
+                <th>Protein (g)</th>
+                <th>Fats (g)</th>
                 <th></th>
             </tr>
         </thead>
@@ -35,6 +39,10 @@
                     <td>@(customer == null ? item.CustomerId.ToString() : $"{customer.FirstName} {customer.LastName}")</td>
                     <td>@(food == null ? item.FoodId.ToString() : $"{food.ProductBrand} - {food.Description}")</td>
                     <td>@Html.DisplayFor(modelItem => item.Quantity)</td>
+                    <td>@(food==null? item.FoodId.ToString() : ((food.Calories * item.Quantity).ToString())</td>
+                    <td>@(food==null? item.FoodId.ToString() : (food.Carbs * item.Quantity).ToString())</td>
+                    <td>@(food==null? item.FoodId.ToString() : (food.Protein * item.Quantity).ToString())</td>
+                    <td>@(food==null? item.FoodId.ToString() : (food.Fats * item.Quantity).ToString())</td>
                     <td>
                         <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
                         <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>

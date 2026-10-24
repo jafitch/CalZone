@@ -9,5 +9,6 @@
         public int Protein { get; set; }
         public int Carbs { get; set; }
         public int Fats { get; set; }
+        public int ServingSize { get; set; }
     }
 }

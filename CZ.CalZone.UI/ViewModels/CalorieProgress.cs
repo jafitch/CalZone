@@ -2,9 +2,9 @@
 {
     public class CalorieProgress
     {
-        public int CurrentCalories { get; set; }
-        public int GoalCalories { get; set; }
-        public double ProgressPercentage => GoalCalories == 0 ? 0 : Math.Min((double)CurrentCalories / GoalCalories * 100, 100);
+        public double CurrentCalories { get; set; }
+        public double GoalCalories { get; set; }
+        public double ProgressPercentage => GoalCalories == 0 ? 0 : Math.Min(CurrentCalories / GoalCalories * 100, 100);
         public double CurrentProtein { get; set; }
         public double GoalProtein { get; set; }
         public double ProteinProgressPercentage => GoalProtein == 0 ? 0 : Math.Min(CurrentProtein / GoalProtein * 100, 100);

@@ -91,8 +91,8 @@ namespace CZ.CalZone.BL.Models
     }
     public class CalorieProgress
     {
-        public int GoalCalories { get; set; }
-        public int CurrentCalories { get; set; }
+        public double GoalCalories { get; set; }
+        public double CurrentCalories { get; set; }
         public double GoalProtein { get; set; }
         public double CurrentProtein { get; set; }
         public double GoalCarbs { get; set; }

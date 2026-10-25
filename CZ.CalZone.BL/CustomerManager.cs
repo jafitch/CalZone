@@ -74,14 +74,14 @@
                 GoalCalories = customer.DailyCaloricIntake,
                 CurrentCalories = todaysEntries.Sum(e => e.Food.Calories * e.Quantity),
 
-                GoalProtein = (int)((customer.DailyCaloricIntake * 0.25) / 4.0),
-                CurrentProtein = (int)todaysEntries.Sum(e => e.Food.Protein * e.Quantity),
+                GoalProtein = (customer.DailyCaloricIntake * 0.25) / 4.0,
+                CurrentProtein = todaysEntries.Sum(e => e.Food.Protein * e.Quantity),
 
-                GoalCarbs = (int)((customer.DailyCaloricIntake * 0.50) / 4.0),
-                CurrentCarbs = (int)todaysEntries.Sum(e => e.Food.Carbs * e.Quantity),
+                GoalCarbs = (customer.DailyCaloricIntake * 0.50) / 4.0,
+                CurrentCarbs = todaysEntries.Sum(e => e.Food.Carbs * e.Quantity),
 
-                GoalFats = (int)((customer.DailyCaloricIntake * 0.25) / 9.0),
-                CurrentFats = (int)todaysEntries.Sum(e => e.Food.Fats * e.Quantity)
+                GoalFats = (customer.DailyCaloricIntake * 0.25) / 9.0,
+                CurrentFats = todaysEntries.Sum(e => e.Food.Fats * e.Quantity)
             };
         }
     }

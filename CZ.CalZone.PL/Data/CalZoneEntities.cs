@@ -110,11 +110,12 @@ namespace CZ.CalZone.PL.Data
                     .HasMaxLength(15)
                     .IsUnicode(false);
                 entity.Property(e => e.ActivityLevel).IsRequired();
+                entity.Property(e => e.WeightGoal).IsRequired();
 
                 entity.HasOne(e => e.User)
                     .WithMany(e => e.Customers)
                     .HasForeignKey(e => e.UserId)
-                    .OnDelete(DeleteBehavior.ClientSetNull)
+                    .OnDelete(DeleteBehavior.Cascade)
                     .HasConstraintName("FK_tblCustomer_tblUser_UserId");
             });
 
@@ -130,6 +131,7 @@ namespace CZ.CalZone.PL.Data
                 Email = "admin@admin.com",
                 Phone = "9209999999",
                 ActivityLevel = 2,
+                WeightGoal = 0,
                 UserId = userId[0]
             });
 
@@ -145,6 +147,7 @@ namespace CZ.CalZone.PL.Data
                 Email = "steve.marin@example.com",
                 Phone = "9205879797",
                 ActivityLevel = 2,
+                WeightGoal = 1,
                 UserId = userId[1]
             });
 
@@ -160,6 +163,7 @@ namespace CZ.CalZone.PL.Data
                 Email = "jordan.fredericks@example.com",
                 Phone = "9201234567",
                 ActivityLevel = 2,
+                WeightGoal = 1,
                 UserId = userId[2]
             });
 
@@ -175,6 +179,7 @@ namespace CZ.CalZone.PL.Data
                 Email = "other.other@example.com",
                 Phone = "9209876543",
                 ActivityLevel = 2,
+                WeightGoal = 0,
                 UserId = userId[3]
             });
 
@@ -283,13 +288,13 @@ namespace CZ.CalZone.PL.Data
                 entity.HasOne(e => e.Customer)
                     .WithMany(e => e.Entries)
                     .HasForeignKey(e => e.CustomerId)
-                    .OnDelete(DeleteBehavior.ClientSetNull)
+                    .OnDelete(DeleteBehavior.Cascade)
                     .HasConstraintName("FK_tblEntry_tblCustomer_CustomerId");
 
                 entity.HasOne(e => e.Food)
                     .WithMany(e => e.Entries)
                     .HasForeignKey(e => e.FoodId)
-                    .OnDelete(DeleteBehavior.ClientSetNull)
+                    .OnDelete(DeleteBehavior.Cascade)
                     .HasConstraintName("FK_tblEntry_tblFood_FoodId");
             });
 

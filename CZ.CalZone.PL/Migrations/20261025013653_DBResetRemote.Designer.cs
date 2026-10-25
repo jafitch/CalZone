@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace CZ.CalZone.PL.Migrations
 {
     [DbContext(typeof(CalZoneEntities))]
-    [Migration("20261009010023_AddGenderColumnAndData")]
-    partial class AddGenderColumnAndData
+    [Migration("20261025013653_DBResetRemote")]
+    partial class DBResetRemote
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -75,6 +75,9 @@ namespace CZ.CalZone.PL.Migrations
                     b.Property<int>("Weight")
                         .HasColumnType("int");
 
+                    b.Property<int>("WeightGoal")
+                        .HasColumnType("int");
+
                     b.HasKey("Id")
                         .HasName("PK_tblCustomer_Id");
 
@@ -85,7 +88,7 @@ namespace CZ.CalZone.PL.Migrations
                     b.HasData(
                         new
                         {
-                            Id = new Guid("9743d631-5e92-4ed3-825f-b31978227331"),
+                            Id = new Guid("462c054b-04f1-4f59-8ab2-0ad1aaa68f9e"),
                             ActivityLevel = 2,
                             Birthdate = new DateTime(1990, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "admin@admin.com",
@@ -94,12 +97,13 @@ namespace CZ.CalZone.PL.Migrations
                             Height = 70,
                             LastName = "admin",
                             Phone = "9209999999",
-                            UserId = new Guid("628d57e0-ff9a-4ce1-80af-c7e1c289b438"),
-                            Weight = 180
+                            UserId = new Guid("d727600a-76e1-4cbd-8090-b25504452476"),
+                            Weight = 180,
+                            WeightGoal = 0
                         },
                         new
                         {
-                            Id = new Guid("5e416b7f-2213-45b9-9073-95262b3c32c8"),
+                            Id = new Guid("2667237c-3052-4086-85ef-e7d415ad89b7"),
                             ActivityLevel = 2,
                             Birthdate = new DateTime(1995, 3, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "steve.marin@example.com",
@@ -108,12 +112,13 @@ namespace CZ.CalZone.PL.Migrations
                             Height = 75,
                             LastName = "Marin",
                             Phone = "9205879797",
-                            UserId = new Guid("18344cff-6223-4120-8884-b25d77f8be14"),
-                            Weight = 213
+                            UserId = new Guid("ee2ab640-a218-4225-9eb6-184c151c3ade"),
+                            Weight = 213,
+                            WeightGoal = 1
                         },
                         new
                         {
-                            Id = new Guid("f191c083-1aee-4727-917c-783e4da09522"),
+                            Id = new Guid("7f1f425c-a3d9-4e8a-839a-6e66b56108bf"),
                             ActivityLevel = 2,
                             Birthdate = new DateTime(2000, 7, 21, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "jordan.fredericks@example.com",
@@ -122,12 +127,13 @@ namespace CZ.CalZone.PL.Migrations
                             Height = 69,
                             LastName = "Fredericks",
                             Phone = "9201234567",
-                            UserId = new Guid("692e20a1-bf1c-4e13-968f-317ed89acf6f"),
-                            Weight = 224
+                            UserId = new Guid("d935828e-a455-4e19-8187-0213169aa071"),
+                            Weight = 224,
+                            WeightGoal = 1
                         },
                         new
                         {
-                            Id = new Guid("b9ecd448-d93e-43d5-9242-00f282976815"),
+                            Id = new Guid("ed8e662d-978b-4821-9146-b730ac9fcefd"),
                             ActivityLevel = 2,
                             Birthdate = new DateTime(1990, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "other.other@example.com",
@@ -136,8 +142,9 @@ namespace CZ.CalZone.PL.Migrations
                             Height = 70,
                             LastName = "Other",
                             Phone = "9209876543",
-                            UserId = new Guid("74e299e0-6507-4c49-96b6-7573fee9d1c1"),
-                            Weight = 180
+                            UserId = new Guid("0cc74943-d76e-4411-bf01-c97b2a543159"),
+                            Weight = 180,
+                            WeightGoal = 0
                         });
                 });
 
@@ -176,73 +183,73 @@ namespace CZ.CalZone.PL.Migrations
                     b.HasData(
                         new
                         {
-                            Id = new Guid("6209b5bf-a0b9-428e-ac64-bb38cb576de4"),
-                            CustomerId = new Guid("9743d631-5e92-4ed3-825f-b31978227331"),
+                            Id = new Guid("96169c1b-4af7-47bf-bc90-cedb882e19df"),
+                            CustomerId = new Guid("462c054b-04f1-4f59-8ab2-0ad1aaa68f9e"),
                             Date = new DateTime(2026, 9, 13, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            FoodId = new Guid("60ea345e-9222-4df9-aff9-4dc6393e58b8"),
+                            FoodId = new Guid("414497af-3a26-4bae-9755-7237c4d070ff"),
                             Meal = "Breakfast",
                             Quantity = 2
                         },
                         new
                         {
-                            Id = new Guid("6348a61d-2c68-41d9-8a3b-d23e54852b1b"),
-                            CustomerId = new Guid("9743d631-5e92-4ed3-825f-b31978227331"),
+                            Id = new Guid("d2006088-2806-4357-9032-51e36609e2d3"),
+                            CustomerId = new Guid("462c054b-04f1-4f59-8ab2-0ad1aaa68f9e"),
                             Date = new DateTime(2026, 9, 13, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            FoodId = new Guid("22a1fcfd-2a9e-4f26-8e68-c4ef9d544fe5"),
+                            FoodId = new Guid("121822db-c564-4ad2-b4ed-1321d275f42f"),
                             Meal = "Snack",
                             Quantity = 1
                         },
                         new
                         {
-                            Id = new Guid("64b0c720-bdfb-4de6-a201-78e597b05658"),
-                            CustomerId = new Guid("5e416b7f-2213-45b9-9073-95262b3c32c8"),
+                            Id = new Guid("087b6ef5-60d0-46a2-8e48-519a06903fe3"),
+                            CustomerId = new Guid("2667237c-3052-4086-85ef-e7d415ad89b7"),
                             Date = new DateTime(2026, 9, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            FoodId = new Guid("a488329b-0fe9-40d3-b02b-5c2b39ff0a6c"),
+                            FoodId = new Guid("4dc0e585-007d-4ef5-b9e9-b934b5a2ac70"),
                             Meal = "Breakfast",
                             Quantity = 3
                         },
                         new
                         {
-                            Id = new Guid("0c8376d4-c729-403f-87d5-230337ae86ca"),
-                            CustomerId = new Guid("5e416b7f-2213-45b9-9073-95262b3c32c8"),
+                            Id = new Guid("709207ec-a0e1-4c42-8e23-9a7586fb8b77"),
+                            CustomerId = new Guid("2667237c-3052-4086-85ef-e7d415ad89b7"),
                             Date = new DateTime(2026, 9, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            FoodId = new Guid("a1c50a2d-613a-4bbd-9951-ed9f59ddc7c4"),
+                            FoodId = new Guid("7299782e-7867-4e10-8d60-c9c49187fca2"),
                             Meal = "Lunch",
                             Quantity = 1
                         },
                         new
                         {
-                            Id = new Guid("e8883c2c-d764-47a4-b345-c96405acd0a2"),
-                            CustomerId = new Guid("f191c083-1aee-4727-917c-783e4da09522"),
+                            Id = new Guid("a6ffeee5-8e29-4a92-83d1-a150b59556b0"),
+                            CustomerId = new Guid("7f1f425c-a3d9-4e8a-839a-6e66b56108bf"),
                             Date = new DateTime(2026, 9, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            FoodId = new Guid("60ea345e-9222-4df9-aff9-4dc6393e58b8"),
+                            FoodId = new Guid("414497af-3a26-4bae-9755-7237c4d070ff"),
                             Meal = "Breakfast",
                             Quantity = 1
                         },
                         new
                         {
-                            Id = new Guid("a51f7e50-d9df-4a28-9ddb-e47027bc4e0e"),
-                            CustomerId = new Guid("f191c083-1aee-4727-917c-783e4da09522"),
+                            Id = new Guid("49bf2a8b-50dd-46bd-991f-081aad8e10b5"),
+                            CustomerId = new Guid("7f1f425c-a3d9-4e8a-839a-6e66b56108bf"),
                             Date = new DateTime(2026, 9, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            FoodId = new Guid("22a1fcfd-2a9e-4f26-8e68-c4ef9d544fe5"),
+                            FoodId = new Guid("121822db-c564-4ad2-b4ed-1321d275f42f"),
                             Meal = "Lunch",
                             Quantity = 2
                         },
                         new
                         {
-                            Id = new Guid("e82750d3-2720-49cd-a7cb-cd2b371ef7f3"),
-                            CustomerId = new Guid("9743d631-5e92-4ed3-825f-b31978227331"),
+                            Id = new Guid("98513340-0cae-41f5-af01-157ef45a807b"),
+                            CustomerId = new Guid("462c054b-04f1-4f59-8ab2-0ad1aaa68f9e"),
                             Date = new DateTime(2026, 9, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            FoodId = new Guid("a488329b-0fe9-40d3-b02b-5c2b39ff0a6c"),
+                            FoodId = new Guid("4dc0e585-007d-4ef5-b9e9-b934b5a2ac70"),
                             Meal = "Dinner",
                             Quantity = 1
                         },
                         new
                         {
-                            Id = new Guid("55e64a7a-8ef3-400f-ae7f-48a218dd88fe"),
-                            CustomerId = new Guid("5e416b7f-2213-45b9-9073-95262b3c32c8"),
+                            Id = new Guid("1adace5e-7a79-4596-9dfa-1e8b7947d675"),
+                            CustomerId = new Guid("2667237c-3052-4086-85ef-e7d415ad89b7"),
                             Date = new DateTime(2026, 9, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            FoodId = new Guid("a1c50a2d-613a-4bbd-9951-ed9f59ddc7c4"),
+                            FoodId = new Guid("7299782e-7867-4e10-8d60-c9c49187fca2"),
                             Meal = "Other",
                             Quantity = 2
                         });
@@ -253,11 +260,11 @@ namespace CZ.CalZone.PL.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<int>("Calories")
-                        .HasColumnType("int");
+                    b.Property<double>("Calories")
+                        .HasColumnType("float");
 
-                    b.Property<int>("Carbs")
-                        .HasColumnType("int");
+                    b.Property<double>("Carbs")
+                        .HasColumnType("float");
 
                     b.Property<string>("Description")
                         .IsRequired()
@@ -265,8 +272,8 @@ namespace CZ.CalZone.PL.Migrations
                         .IsUnicode(false)
                         .HasColumnType("varchar(50)");
 
-                    b.Property<int>("Fats")
-                        .HasColumnType("int");
+                    b.Property<double>("Fats")
+                        .HasColumnType("float");
 
                     b.Property<string>("ProductBrand")
                         .IsRequired()
@@ -274,8 +281,8 @@ namespace CZ.CalZone.PL.Migrations
                         .IsUnicode(false)
                         .HasColumnType("varchar(50)");
 
-                    b.Property<int>("Protein")
-                        .HasColumnType("int");
+                    b.Property<double>("Protein")
+                        .HasColumnType("float");
 
                     b.HasKey("Id")
                         .HasName("PK_tblFood_Id");
@@ -285,53 +292,53 @@ namespace CZ.CalZone.PL.Migrations
                     b.HasData(
                         new
                         {
-                            Id = new Guid("60ea345e-9222-4df9-aff9-4dc6393e58b8"),
-                            Calories = 280,
-                            Carbs = 41,
+                            Id = new Guid("414497af-3a26-4bae-9755-7237c4d070ff"),
+                            Calories = 280.0,
+                            Carbs = 41.0,
                             Description = "Frozen Waffles",
-                            Fats = 9,
+                            Fats = 9.0,
                             ProductBrand = "Eggo",
-                            Protein = 8
+                            Protein = 8.0
                         },
                         new
                         {
-                            Id = new Guid("22a1fcfd-2a9e-4f26-8e68-c4ef9d544fe5"),
-                            Calories = 140,
-                            Carbs = 8,
+                            Id = new Guid("121822db-c564-4ad2-b4ed-1321d275f42f"),
+                            Calories = 140.0,
+                            Carbs = 8.0,
                             Description = "Greek Yogurt",
-                            Fats = 3,
+                            Fats = 3.0,
                             ProductBrand = "Chobani",
-                            Protein = 20
+                            Protein = 20.0
                         },
                         new
                         {
-                            Id = new Guid("a488329b-0fe9-40d3-b02b-5c2b39ff0a6c"),
-                            Calories = 110,
-                            Carbs = 23,
+                            Id = new Guid("4dc0e585-007d-4ef5-b9e9-b934b5a2ac70"),
+                            Calories = 110.0,
+                            Carbs = 23.0,
                             Description = "Honey Nut Cheerios",
-                            Fats = 2,
+                            Fats = 2.0,
                             ProductBrand = "General Mills",
-                            Protein = 2
+                            Protein = 2.0
                         },
                         new
                         {
-                            Id = new Guid("a1c50a2d-613a-4bbd-9951-ed9f59ddc7c4"),
-                            Calories = 280,
-                            Carbs = 2,
+                            Id = new Guid("7299782e-7867-4e10-8d60-c9c49187fca2"),
+                            Calories = 280.0,
+                            Carbs = 2.0,
                             Description = "Beef Hot Dogs",
-                            Fats = 25,
+                            Fats = 25.0,
                             ProductBrand = "Oscar Mayer",
-                            Protein = 12
+                            Protein = 12.0
                         },
                         new
                         {
-                            Id = new Guid("c639120f-2088-4a65-9a50-d7e31c428ea6"),
-                            Calories = 100,
-                            Carbs = 15,
+                            Id = new Guid("a9921b4e-def6-4aef-8b20-b4fe49b3ebdc"),
+                            Calories = 100.0,
+                            Carbs = 15.0,
                             Description = "Other Food",
-                            Fats = 5,
+                            Fats = 5.0,
                             ProductBrand = "Other",
-                            Protein = 5
+                            Protein = 5.0
                         });
                 });
 
@@ -360,31 +367,31 @@ namespace CZ.CalZone.PL.Migrations
                     b.HasData(
                         new
                         {
-                            Id = new Guid("628d57e0-ff9a-4ce1-80af-c7e1c289b438"),
+                            Id = new Guid("d727600a-76e1-4cbd-8090-b25504452476"),
                             Password = "jGl25bVBBBW96Qi9Te4V37Fnqchz/Eu4qB9vKrRIqRg=",
                             Username = "admin"
                         },
                         new
                         {
-                            Id = new Guid("18344cff-6223-4120-8884-b25d77f8be14"),
+                            Id = new Guid("ee2ab640-a218-4225-9eb6-184c151c3ade"),
                             Password = "SerSsQZr2h4Sf2rgvRY3eNCFh+PpfZ7VjozJmXJGChw=",
                             Username = "smarin"
                         },
                         new
                         {
-                            Id = new Guid("692e20a1-bf1c-4e13-968f-317ed89acf6f"),
+                            Id = new Guid("d935828e-a455-4e19-8187-0213169aa071"),
                             Password = "EeN+N2JchX7TzmGBOj3ZXEKLIM6Ocnc0nN8YT/JTpjs=",
                             Username = "JordanJF"
                         },
                         new
                         {
-                            Id = new Guid("74e299e0-6507-4c49-96b6-7573fee9d1c1"),
+                            Id = new Guid("0cc74943-d76e-4411-bf01-c97b2a543159"),
                             Password = "SerSsQZr2h4Sf2rgvRY3eNCFh+PpfZ7VjozJmXJGChw=",
                             Username = "bfoote"
                         },
                         new
                         {
-                            Id = new Guid("4ba02102-28d8-42d0-b2c8-c4de537b7f71"),
+                            Id = new Guid("155cd130-7c1e-4f79-b511-28c96203547b"),
                             Password = "+X6doOO4efCp35ea4mCl9+E3HtsSfBhi1PhhmBFmzcE=",
                             Username = "Other"
                         });
@@ -395,6 +402,7 @@ namespace CZ.CalZone.PL.Migrations
                     b.HasOne("CZ.CalZone.PL.Entities.tblUser", "User")
                         .WithMany("Customers")
                         .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("FK_tblCustomer_tblUser_UserId");
 
@@ -406,12 +414,14 @@ namespace CZ.CalZone.PL.Migrations
                     b.HasOne("CZ.CalZone.PL.Entities.tblCustomer", "Customer")
                         .WithMany("Entries")
                         .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("FK_tblEntry_tblCustomer_CustomerId");
 
                     b.HasOne("CZ.CalZone.PL.Entities.tblFood", "Food")
                         .WithMany("Entries")
                         .HasForeignKey("FoodId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("FK_tblEntry_tblFood_FoodId");
 

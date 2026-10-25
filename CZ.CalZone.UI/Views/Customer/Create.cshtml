@@ -70,6 +70,15 @@
             <span asp-validation-for="ActivityLevel" class="error"></span>
         </div>
         <div class="form-group">
+            <label asp-for="WeightGoal"></label>
+            <select asp-for="WeightGoal">
+                <option value="0">Maintain Weight</option>
+                <option value="1">Lose Weight</option>
+                <option value="2">Gain Weight</option>
+            </select>
+            <span asp-validation-for="WeightGoal" class="error"></span>
+        </div>
+        <div class="form-group">
             <input type="submit" value="Create" />
         </div>
     </form>

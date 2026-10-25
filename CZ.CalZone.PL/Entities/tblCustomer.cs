@@ -12,6 +12,7 @@
         public string Email { get; set; } = string.Empty;
         public string Phone { get; set; } = string.Empty;
         public int ActivityLevel { get; set; }
+        public int WeightGoal { get; set; }
         public Guid UserId { get; set; }
         public virtual tblUser User { get; set; } = null!;
         public virtual ICollection<tblEntry> Entries { get; set; } = new List<tblEntry>();

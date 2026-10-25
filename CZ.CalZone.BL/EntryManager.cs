@@ -1,4 +1,6 @@
-﻿namespace CZ.CalZone.BL
+﻿using System.Linq.Expressions;
+
+namespace CZ.CalZone.BL
 {
     public class EntryManager : GenericManager<tblEntry>
     {
@@ -49,6 +51,31 @@
             {
                 throw;
             }
+        }
+        public async Task<List<Entry>> GetDailyEntriesWithFoodAsync(Guid customerId, DateTime date)
+        {
+            // Uses your GenericManager LoadAsync to filter in SQL and JOIN the Food table
+            var tblEntries = await base.LoadAsync(
+                filter: e => e.CustomerId == customerId && e.Date.Date == date.Date,
+                includeProperties: new Expression<Func<tblEntry, object>>[] { e => e.Food }
+            );
+
+            List<Entry> entries = new List<Entry>();
+            foreach (var row in tblEntries)
+            {
+                // Map the entry
+                var entry = Map<tblEntry, Entry>(row);
+
+                // Map the included Food data
+                if (row.Food != null)
+                {
+                    entry.Food = Map<tblFood, Food>(row.Food);
+                }
+
+                entries.Add(entry);
+            }
+
+            return entries;
         }
     }
 }

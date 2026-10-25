@@ -5,10 +5,10 @@
         public Guid Id { get; set; }
         public string ProductBrand { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
-        public int Calories { get; set; }
-        public int Protein { get; set; }
-        public int Carbs { get; set; }
-        public int Fats { get; set; }
+        public double Calories { get; set; }
+        public double Protein { get; set; }
+        public double Carbs { get; set; }
+        public double Fats { get; set; }
         public virtual ICollection<tblEntry> Entries { get; set; } = new List<tblEntry>();
     }
 }

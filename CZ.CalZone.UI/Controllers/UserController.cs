@@ -81,7 +81,7 @@ namespace CZ.CalZone.UI.Controllers
                     return Redirect(TempData["returnurl"]?.ToString()!);
                 }
 
-                return RedirectToAction(nameof(Index), "Home");
+                return RedirectToAction(nameof(Index), "Entry");
             }
             catch (LoginFailureException)
             {

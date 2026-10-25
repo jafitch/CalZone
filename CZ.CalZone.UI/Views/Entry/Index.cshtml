@@ -21,45 +21,49 @@
 
     @if (progress != null)
     {
-        <div class="card p-3 mb-4 shadow-sm">
-            <div class="row">
-                <!-- Calories -->
-                <div class="col-md-3">
-                    <div class="d-flex justify-content-between mb-1" style="font-size: 0.85em;">
-                        <strong>Calories</strong>
-                        <span class="text-muted">@progress.CurrentCalories / @progress.GoalCalories</span>
-                    </div>
-                    <div class="progress" style="height: 15px;">
-                        <div class="progress-bar @calorieColor" style="width: @progress.ProgressPercentage%;"></div>
-                    </div>
+        <div class="card p-4 mb-4 shadow-sm">
+            <!-- Calories (Large, Top Row) -->
+            <div class="mb-4">
+                <div class="d-flex justify-content-between mb-2">
+                    <strong class="fs-5">Calories</strong>
+                    <span class="fs-5 text-muted">@progress.CurrentCalories.ToString("0") / @progress.GoalCalories.ToString("0") cal</span>
                 </div>
+                <div class="progress" style="height: 35px;">
+                    <div class="progress-bar @calorieColor" style="width: @progress.ProgressPercentage%;"></div>
+                </div>
+            </div>
+
+            <!-- Macros (Side-by-Side, Bottom Row) -->
+            <div class="row text-center mt-2">
                 <!-- Protein -->
-                <div class="col-md-3">
-                    <div class="d-flex justify-content-between mb-1" style="font-size: 0.85em;">
-                        <strong>Protein</strong>
-                        <span class="text-muted">@progress.CurrentProtein / @progress.GoalProtein g</span>
+                <div class="col-4">
+                    <div class="mb-1">
+                        <strong>Protein</strong> <br>
+                        <span class="text-muted" style="font-size: 0.85em;">@progress.CurrentProtein.ToString("0") / @progress.GoalProtein.ToString("0") g</span>
                     </div>
-                    <div class="progress" style="height: 15px;">
+                    <div class="progress" style="height: 20px;">
                         <div class="progress-bar bg-info" style="width: @progress.ProteinProgressPercentage%;"></div>
                     </div>
                 </div>
+
                 <!-- Carbs -->
-                <div class="col-md-3">
-                    <div class="d-flex justify-content-between mb-1" style="font-size: 0.85em;">
-                        <strong>Carbs</strong>
-                        <span class="text-muted">@progress.CurrentCarbs / @progress.GoalCarbs g</span>
+                <div class="col-4">
+                    <div class="mb-1">
+                        <strong>Carbs</strong> <br>
+                        <span class="text-muted" style="font-size: 0.85em;">@progress.CurrentCarbs.ToString("0") / @progress.GoalCarbs.ToString("0") g</span>
                     </div>
-                    <div class="progress" style="height: 15px;">
+                    <div class="progress" style="height: 20px;">
                         <div class="progress-bar bg-warning" style="width: @progress.CarbsProgressPercentage%;"></div>
                     </div>
                 </div>
+
                 <!-- Fats -->
-                <div class="col-md-3">
-                    <div class="d-flex justify-content-between mb-1" style="font-size: 0.85em;">
-                        <strong>Fats</strong>
-                        <span class="text-muted">@progress.CurrentFats / @progress.GoalFats g</span>
+                <div class="col-4">
+                    <div class="mb-1">
+                        <strong>Fats</strong> <br>
+                        <span class="text-muted" style="font-size: 0.85em;">@progress.CurrentFats.ToString("0") / @progress.GoalFats.ToString("0") g</span>
                     </div>
-                    <div class="progress" style="height: 15px;">
+                    <div class="progress" style="height: 20px;">
                         <div class="progress-bar bg-primary" style="width: @progress.FatsProgressPercentage%;"></div>
                     </div>
                 </div>

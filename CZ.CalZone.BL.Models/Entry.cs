@@ -8,6 +8,6 @@
         public int Quantity { get; set; }
         public string Meal { get; set; } = null!;
         public DateTime Date { get; set; }
-        public Food Food { get; set; } = null!;
+        public Food? Food { get; set; } = null!;
     }
 }

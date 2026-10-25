@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
 
 namespace CZ.CalZone.BL.Models
 {
@@ -30,7 +31,7 @@ namespace CZ.CalZone.BL.Models
             if (Birthdate.Date > today.AddYears(-age)) age--;
             return age;
         }
-        public int BMR
+        public double BMR
         {
             get
             {                 // Calculate BMR using the Mifflin-St Jeor Equation
@@ -43,11 +44,11 @@ namespace CZ.CalZone.BL.Models
                 }
                 if (genderLower== "male")
                 {
-                    return (int)(10 * Weight + 6.25 * Height - 5 * GetAge() + 5);
+                    return (double)(10 * Weight + 6.25 * Height - 5 * GetAge() + 5);
                 }
                 else if (genderLower == "female")
                 {
-                    return (int)(10 * Weight + 6.25 * Height - 5 * GetAge() - 161);
+                    return (double)(10 * Weight + 6.25 * Height - 5 * GetAge() - 161);
                 }
                 else
                 {
@@ -55,7 +56,7 @@ namespace CZ.CalZone.BL.Models
                 }
             }
         }
-        public int TDEE
+        public double TDEE
         {
             get
             {
@@ -69,20 +70,20 @@ namespace CZ.CalZone.BL.Models
                     5 => 1.9,    // Extra active
                     _ => 0
                 };
-                return (int)(BMR * activityMultiplier);
+                return (BMR * activityMultiplier);
             }
         }
-        public int DailyCaloricIntake
+        public double DailyCaloricIntake
         {
             get
             {
                 // Calculate daily caloric intake based on TDEE and weight goal
                 // For simplicity, let's assume a weight loss goal of 500 calories deficit per day
-                int caloricAdjustment = WeightGoal switch
+                double caloricAdjustment = WeightGoal switch
                 {
                     1 => -500, // Weight loss
                     2 => 500,  // Weight gain
-                    3=> 0       // Maintenance
+                    0=> 0       // Maintenance
                 };
                 return TDEE + caloricAdjustment;
             }
@@ -91,6 +92,7 @@ namespace CZ.CalZone.BL.Models
     }
     public class CalorieProgress
     {
+        
         public double GoalCalories { get; set; }
         public double CurrentCalories { get; set; }
         public double GoalProtein { get; set; }

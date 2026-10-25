@@ -68,19 +68,19 @@
             EntryManager entryManager = new EntryManager(options, logger);
             var todaysEntries = await entryManager.GetDailyEntriesWithFoodAsync(customerId, date);
 
-            // 3. Calculate and map to CalorieProgress (casting to int fixes CS0266)
+            
             return new CalorieProgress
             {
                 GoalCalories = customer.DailyCaloricIntake,
                 CurrentCalories = todaysEntries.Sum(e => e.Food.Calories * e.Quantity),
 
-                GoalProtein = (customer.DailyCaloricIntake * 0.25) / 4.0,
+                GoalProtein = (customer.DailyCaloricIntake * 0.30) / 4.0,
                 CurrentProtein = todaysEntries.Sum(e => e.Food.Protein * e.Quantity),
 
-                GoalCarbs = (customer.DailyCaloricIntake * 0.50) / 4.0,
+                GoalCarbs = (customer.DailyCaloricIntake * 0.40) / 4.0,
                 CurrentCarbs = todaysEntries.Sum(e => e.Food.Carbs * e.Quantity),
 
-                GoalFats = (customer.DailyCaloricIntake * 0.25) / 9.0,
+                GoalFats = (customer.DailyCaloricIntake * 0.30) / 9.0,
                 CurrentFats = todaysEntries.Sum(e => e.Food.Fats * e.Quantity)
             };
         }

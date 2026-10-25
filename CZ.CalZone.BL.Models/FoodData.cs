@@ -28,6 +28,7 @@
         public string brandOwner { get; set; } = null!;
         public string brandName { get; set; } = null!;
         public string ingredients { get; set; } = null!;
+        public double? servingSize { get; set; }
 
         public List<foodNutrients> foodNutrients { get; set; } = new List<foodNutrients>();
     }

@@ -95,42 +95,54 @@ namespace CZ.CalZone.UI.Controllers
                 return Guid.Empty;
             }
 
-            //Check if id is a valid GUID, if it is, exit the method
-            if (Guid.TryParse(fdcId, out Guid guid))
+            if (!Guid.TryParse(fdcId, out Guid guid))
             {
-                return Guid.Empty;
+                //If the id is not a valid GUID, then we will call the FDC API to get the food data
+                HttpClient client = new HttpClient();
+                HttpRequestMessage request = new();
+                int parsedFDCid = int.Parse(fdcId);
+                request.Method = HttpMethod.Get;
+                request.RequestUri = new Uri($"https://api.nal.usda.gov/fdc/v1/food/{parsedFDCid}?nutrients=203&nutrients=204&nutrients=205&nutrients=208&api_key=fTzqE5B2NkdTKTKJrJvO1L27nEc8uR17xMdEMPX4");
+
+                HttpResponseMessage response = await client.SendAsync(request);
+                var responseString = await response.Content.ReadAsStringAsync();
+
+                var foods = JsonConvert.DeserializeObject<foods>(responseString);
+
+                // 1. Establish the scaling factor (FDC baseline is 100g)
+                // Fallback to 100 if servingSize is null so the math doesn't break
+                double actualServingSize = foods.servingSize ?? 100.0;
+                double scale = actualServingSize / 100.0;
+
+                // 2. Extract the raw 100g amounts using a cleaner FirstOrDefault
+                double rawCalories = foods.foodNutrients.FirstOrDefault(n => n.nutrient.Number == "208")?.amount ?? 0;
+                double rawProtein = foods.foodNutrients.FirstOrDefault(n => n.nutrient.Number == "203")?.amount ?? 0;
+                double rawCarbs = foods.foodNutrients.FirstOrDefault(n => n.nutrient.Number == "205")?.amount ?? 0;
+                double rawFats = foods.foodNutrients.FirstOrDefault(n => n.nutrient.Number == "204")?.amount ?? 0;
+
+                // 3. Create the new Food object, applying the scale and rounding to the nearest whole number
+                Food newFood = new Food
+                {
+                    Id = Guid.NewGuid(),
+                    Description = foods.description,
+                    ServingSize = (int)actualServingSize,
+                    Calories = (int)Math.Round(rawCalories * scale),
+                    Protein = (int)Math.Round(rawProtein * scale),
+                    Carbs = (int)Math.Round(rawCarbs * scale),
+                    Fats = (int)Math.Round(rawFats * scale)
+                };
+
+                if (foods.brandName != null)
+                    newFood.ProductBrand = foods.brandName;
+                else if (foods.brandOwner != null)
+                    newFood.ProductBrand = foods.brandOwner;
+                else
+                    newFood.ProductBrand = "Unknown";
+
+                return await foodManager.InsertAsync(newFood);
             }
 
-            //If the id is not a valid GUID, then we will call the FDC API to get the food data
-            HttpClient client = new HttpClient();
-            HttpRequestMessage request = new();
-            int parsedFDCid = int.Parse(fdcId);
-            request.Method = HttpMethod.Get;
-            request.RequestUri = new Uri($"https://api.nal.usda.gov/fdc/v1/food/{parsedFDCid}?nutrients=203&nutrients=204&nutrients=205&nutrients=208&api_key=fTzqE5B2NkdTKTKJrJvO1L27nEc8uR17xMdEMPX4");
-            HttpResponseMessage response = await client.SendAsync(request);
-            var responseString = await response.Content.ReadAsStringAsync();
-
-            var foods = JsonConvert.DeserializeObject<foods>(responseString);
-
-            //Create a new Food object and populate it with the data from the FDC API response
-            Food newFood = new Food
-            {
-                Id = Guid.NewGuid(),
-                Description = foods.description,
-                Calories = (int)(foods.foodNutrients.Where(n => n.nutrient.Number == "208")?.FirstOrDefault(n => n.nutrient.Number == "208")?.amount ?? 0),
-                Protein = (int)(foods.foodNutrients.Where(n => n.nutrient.Number == "203")?.FirstOrDefault(n => n.nutrient.Number == "203")?.amount ?? 0),
-                Carbs = (int)(foods.foodNutrients.Where(n => n.nutrient.Number == "205")?.FirstOrDefault(n => n.nutrient.Number == "205")?.amount ?? 0),
-                Fats = (int)(foods.foodNutrients.Where(n => n.nutrient.Number == "204")?.FirstOrDefault(n => n.nutrient.Number == "204")?.amount ?? 0)
-            };
-
-            if (foods.brandName != null)
-                newFood.ProductBrand = foods.brandName;
-            else if (foods.brandOwner != null)
-                newFood.ProductBrand = foods.brandOwner;
-            else
-                newFood.ProductBrand = "Unknown";
-
-            return await foodManager.InsertAsync(newFood);
+            return Guid.Empty;
         }
 
         public async Task<ActionResult> Index()

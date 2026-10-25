@@ -6,9 +6,9 @@
         public string ProductBrand { get; set; } = null!;
         public string Description { get; set; } = null!;
         public int Calories { get; set; }
-        public int Protein { get; set; }
-        public int Carbs { get; set; }
-        public int Fats { get; set; }
+        public double Protein { get; set; }
+        public double Carbs { get; set; }
+        public double Fats { get; set; }
         public int ServingSize { get; set; }
     }
 }

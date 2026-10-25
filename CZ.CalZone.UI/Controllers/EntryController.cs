@@ -37,7 +37,7 @@ namespace CZ.CalZone.UI.Controllers
 
             return null;
         }
-
+        
         private async Task LoadLookupsAsync(Guid? customerId = null, Guid? foodId = null, Guid? userId = null)
         {
             List<Customer> customers = await customerManager.LoadAsync();
@@ -138,9 +138,42 @@ namespace CZ.CalZone.UI.Controllers
             ActionResult? auth = EnsureAuthenticated();
             if (auth != null) return auth;
 
+            User? user = GetLoggedInUser();
+            if (user == null) return RedirectToAction(nameof(UserController.Login), "User");
+
             ViewBag.Title = "Food Entries";
-            await LoadLookupsAsync();
-            return View(await entryManager.LoadAsync());
+            await LoadLookupsAsync(userId: user.Id);
+
+            List<Customer> customers = await customerManager.LoadAsync();
+            Customer? customer = customers.FirstOrDefault(c => c.UserId == user.Id);
+
+            List<Entry> entries = new List<Entry>();
+
+            if (customer != null)
+            {
+                // 1. Fetch BL progress
+                var blProgress = await customerManager.GetDailyProgressAsync(customer.Id, DateTime.Today);
+
+                // 2. Map to your exact UI ViewModel
+                ViewBag.Progress = new CZ.CalZone.UI.ViewModels.CalorieProgress
+                {
+                    CurrentCalories = blProgress.CurrentCalories,
+                    GoalCalories = blProgress.GoalCalories,
+                    CurrentProtein = blProgress.CurrentProtein,
+                    GoalProtein = blProgress.GoalProtein,
+                    CurrentCarbs = blProgress.CurrentCarbs,
+                    GoalCarbs = blProgress.GoalCarbs,
+                    CurrentFats = blProgress.CurrentFats,
+                    GoalFats = blProgress.GoalFats
+                };
+
+                // 3. Load entries
+                entries = (await entryManager.LoadAsync())
+                    .Where(e => e.CustomerId == customer.Id)
+                    .ToList();
+            }
+
+            return View(entries);
         }
 
         public async Task<ActionResult> Details()

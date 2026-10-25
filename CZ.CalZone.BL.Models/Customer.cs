@@ -21,6 +21,7 @@ namespace CZ.CalZone.BL.Models
         public string Phone { get; set; } = null!;
 
         public int ActivityLevel { get; set; }
+        public int WeightGoal { get; set; }
         public Guid UserId { get; set; }
         public int GetAge()
         {
@@ -77,8 +78,26 @@ namespace CZ.CalZone.BL.Models
             {
                 // Calculate daily caloric intake based on TDEE and weight goal
                 // For simplicity, let's assume a weight loss goal of 500 calories deficit per day
-                return TDEE - 500;
+                int caloricAdjustment = WeightGoal switch
+                {
+                    1 => -500, // Weight loss
+                    2 => 500,  // Weight gain
+                    3=> 0       // Maintenance
+                };
+                return TDEE + caloricAdjustment;
             }
         }
+        
+    }
+    public class CalorieProgress
+    {
+        public int GoalCalories { get; set; }
+        public int CurrentCalories { get; set; }
+        public double GoalProtein { get; set; }
+        public double CurrentProtein { get; set; }
+        public double GoalCarbs { get; set; }
+        public double CurrentCarbs { get; set; }
+        public double GoalFats { get; set; }
+        public double CurrentFats { get; set; }
     }
 }

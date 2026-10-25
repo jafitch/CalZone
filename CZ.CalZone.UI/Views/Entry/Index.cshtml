@@ -5,14 +5,68 @@
     ViewData["Title"] = ViewBag.Title ?? "Food Entries";
     var customers = ViewBag.Customers as Dictionary<Guid, Customer> ?? new Dictionary<Guid, Customer>();
     var foods = ViewBag.Foods as Dictionary<Guid, Food> ?? new Dictionary<Guid, Food>();
+
+    // Cast to your UI ViewModel
+    var progress = ViewBag.Progress as CZ.CalZone.UI.ViewModels.CalorieProgress;
+    var calorieColor = progress != null && progress.CurrentCalories > progress.GoalCalories ? "bg-danger" : "bg-success";
 }
 
 <section class="crud">
     <h2>@ViewBag.Title</h2>
+
     <p>
         <a asp-action="Create">Create New</a> |
         <a asp-action="Details">Previous Days</a>
     </p>
+
+    @if (progress != null)
+    {
+        <div class="card p-3 mb-4 shadow-sm">
+            <div class="row">
+                <!-- Calories -->
+                <div class="col-md-3">
+                    <div class="d-flex justify-content-between mb-1" style="font-size: 0.85em;">
+                        <strong>Calories</strong>
+                        <span class="text-muted">@progress.CurrentCalories / @progress.GoalCalories</span>
+                    </div>
+                    <div class="progress" style="height: 15px;">
+                        <div class="progress-bar @calorieColor" style="width: @progress.ProgressPercentage%;"></div>
+                    </div>
+                </div>
+                <!-- Protein -->
+                <div class="col-md-3">
+                    <div class="d-flex justify-content-between mb-1" style="font-size: 0.85em;">
+                        <strong>Protein</strong>
+                        <span class="text-muted">@progress.CurrentProtein / @progress.GoalProtein g</span>
+                    </div>
+                    <div class="progress" style="height: 15px;">
+                        <div class="progress-bar bg-info" style="width: @progress.ProteinProgressPercentage%;"></div>
+                    </div>
+                </div>
+                <!-- Carbs -->
+                <div class="col-md-3">
+                    <div class="d-flex justify-content-between mb-1" style="font-size: 0.85em;">
+                        <strong>Carbs</strong>
+                        <span class="text-muted">@progress.CurrentCarbs / @progress.GoalCarbs g</span>
+                    </div>
+                    <div class="progress" style="height: 15px;">
+                        <div class="progress-bar bg-warning" style="width: @progress.CarbsProgressPercentage%;"></div>
+                    </div>
+                </div>
+                <!-- Fats -->
+                <div class="col-md-3">
+                    <div class="d-flex justify-content-between mb-1" style="font-size: 0.85em;">
+                        <strong>Fats</strong>
+                        <span class="text-muted">@progress.CurrentFats / @progress.GoalFats g</span>
+                    </div>
+                    <div class="progress" style="height: 15px;">
+                        <div class="progress-bar bg-primary" style="width: @progress.FatsProgressPercentage%;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
     <table>
         <thead>
             <tr>
@@ -31,18 +85,18 @@
         <tbody>
             @foreach (var item in Model.Where(e => e.Date.Date == DateTime.Today))
             {
-                customers.TryGetValue(item.CustomerId, out var customer);
+                customers.TryGetValue(item.CustomerId, out var c);
                 foods.TryGetValue(item.FoodId, out var food);
                 <tr>
                     <td>@item.Date.ToShortDateString()</td>
                     <td>@Html.DisplayFor(modelItem => item.Meal)</td>
-                    <td>@(customer == null ? item.CustomerId.ToString() : $"{customer.FirstName} {customer.LastName}")</td>
-                    <td>@(food == null ? item.FoodId.ToString() : $"{food.ProductBrand} - {food.Description}")</td>
+                    <td>@(c == null ? item.CustomerId.ToString() : $"{c.FirstName} {c.LastName}")</td>
+                    <td>@(food == null ? item.FoodId.ToString() : $"{food.ProductBrand} {food.Description}")</td>
                     <td>@Html.DisplayFor(modelItem => item.Quantity)</td>
-                    <td>@(food==null? item.FoodId.ToString() : ((food.Calories * item.Quantity).ToString())</td>
-                    <td>@(food==null? item.FoodId.ToString() : (food.Carbs * item.Quantity).ToString())</td>
-                    <td>@(food==null? item.FoodId.ToString() : (food.Protein * item.Quantity).ToString())</td>
-                    <td>@(food==null? item.FoodId.ToString() : (food.Fats * item.Quantity).ToString())</td>
+                    <td>@(food == null ? item.FoodId.ToString() : (food.Calories * item.Quantity).ToString())</td>
+                    <td>@(food == null ? item.FoodId.ToString() : (food.Carbs * item.Quantity).ToString())</td>
+                    <td>@(food == null ? item.FoodId.ToString() : (food.Protein * item.Quantity).ToString())</td>
+                    <td>@(food == null ? item.FoodId.ToString() : (food.Fats * item.Quantity).ToString())</td>
                     <td>
                         <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
                         <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>

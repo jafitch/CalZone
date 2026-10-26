@@ -1,12 +1,31 @@
-﻿document.addEventListener('DOMContentLoaded', async function () {
+﻿/**
+ * EntryCreate.js
+ *
+ * Provides the client-side logic for the entry creation form's food selection workflow.
+ * The script supports:
+ * - filtering the available foods as the user types
+ * - searching USDA FDC when the user blurs the search field
+ * - importing an FDC result into the local Foods table
+ * - reloading the select list and preserving the chosen value after save
+ *
+ * This behavior is driven by the `foodSearch` input and the `FoodId` select element.
+ */
+
+document.addEventListener('DOMContentLoaded', async function () {
+    // We need a reference to the quick-search input and the underlying dropdown
+    // so the user can type a partial name and receive instant filtering.
     const searchInput = document.getElementById('foodSearch');
     const foodSelect = document.getElementById('FoodId');
+
+    // Capture the server-rendered options so they can be filtered client-side
+    // without re-fetching from the server on every keystroke.
     let originalOptions = Array.from(foodSelect.options).map(option => ({
         value: option.value,
         text: option.text
     }));
 
-    // Load search term from query string if it exists
+    // If the page was opened with a `search` query string, restore that value
+    // and apply the filter immediately to keep the UI state consistent with the URL.
     const urlParams = new URLSearchParams(window.location.search);
     const searchParam = urlParams.get('search');
     if (searchParam) {
@@ -15,15 +34,20 @@
         searchInput.dispatchEvent(new Event('input'));
     }
 
+    // As the user types, narrow the dropdown to matches in the existing food list.
     searchInput.addEventListener('input', async function () {
         const searchTerm = this.value.toLowerCase();
         await filterFoodOptions(searchTerm, foodSelect, originalOptions);
     });
 
-    // Add blur event listener to fetch from SearchFDC
+    // If the search field loses focus and no local results are present, fetch
+    // suggested foods from the USDA FDC API using the current query.
     searchInput.addEventListener('blur', async function () {
-        if (foodSelect.options.length !== 0 && foodSelect.options[0].enabled) {
+        // If the dropdown already has options, avoid queries that would overwrite a valid
+        // local list while the user is still narrowing their selection.
+        if (foodSelect.options.length !== 0 || foodSelect.options[0].text !== 'No results found') {
             // If there are already options, do not fetch from SearchFDC
+            console.log('Local options exist, skipping USDA FDC search.');
             return;
         }
         const searchTerm = this.value.trim();
@@ -32,11 +56,11 @@
         }
 
         try {
-            // Call the SearchFDC action
+            // Call the SearchFDC action. The response is an array of USDA food matches.
             const response = await fetch(`/Entry/SearchFDC?query=${encodeURIComponent(searchTerm)}`);
             const foodsList = await response.json();
 
-            // Clear the select
+            // Clear the select before repopulating it with FDC search results.
             foodSelect.innerHTML = '';
 
             // Add the returned food items to the dropdown
@@ -51,12 +75,14 @@
                     foodSelect.appendChild(option);
                 });
             } else {
+                // Present a clear empty state when USDA returns no matches.
                 const noResultsOption = document.createElement('option');
                 noResultsOption.text = 'No results found from USDA FDC';
                 noResultsOption.disabled = true;
                 foodSelect.appendChild(noResultsOption);
             }
         } catch (error) {
+            // Surface the failure to the console and show the user a friendly message.
             console.error('Error fetching food data:', error);
             const errorOption = document.createElement('option');
             errorOption.text = 'Error fetching data';
@@ -66,20 +92,21 @@
         }
     });
 
-    // Add event listener to the dropdown to add FDC items to the Foods database
+    // When the user selects an FDC result, save it to the local Foods table so it can be
+    // used in the database like any other food item.
     foodSelect.addEventListener('change', async function () {
         const selectedOption = this.options[this.selectedIndex];
         if (selectedOption && selectedOption.value) {
-            // Check if the selected item is already in originalOptions
+            // Do not re-import an item that is already part of the server-rendered set.
             if (originalOptions.some(option => option.value === selectedOption.value)) {
                 return;
             }
-            
-            // Save the search term for use on successful addition
+
+            // Preserve the current search filter so we can reapply it after saving.
             const searchTerm = searchInput.value.trim();
             const fdcId = selectedOption.value;
             try {
-                //Log attempted fdcId to console
+                // Log attempted FDC ID to console for debugging
                 console.log(fdcId);
                 const response = await fetch(`/Entry/AddFoodFromFDC?fdcId=${encodeURIComponent(fdcId)}`, {
                     method: 'POST'
@@ -97,10 +124,13 @@
                             console.error(`Failed to add food with FDC ID ${fdcId}.`);
                         }
                         else {
-                            // On success, log the new food ID returned from the server, clear and repopulate the dropdown with the new food item, and select it
+                            // On success, reload the list from the database, restore the
+                            // current filter, and select the newly created item.
                             console.log(`Food with FDC ID ${fdcId} added to the database with ID: ${text}`);
                             await reloadFoodOptions();
-                            // Update originalOptions only after adding to database
+
+                            // Update the originalOptions cache to include the newly-saved item
+                            // so future filtering logic does not treat it as an external import.
                             originalOptions = Array.from(foodSelect.options).map(option => ({
                                 value: option.value,
                                 text: option.text
@@ -121,9 +151,16 @@
     });
 });
 
+/**
+ * Fetches the current list of Food records from the server and repopulates the
+ * `FoodId` dropdown with the latest set of options.
+ *
+ * This function is used after a food is added from FDC so the user immediately
+ * sees the newly created database record in the select list.
+ */
 async function reloadFoodOptions() {
     const foodSelect = document.getElementById('FoodId');
-    
+
     try {
         // Call the Food controller to get the list of foods
         const response = await fetch(`/Food/GetFoods`);
@@ -137,8 +174,8 @@ async function reloadFoodOptions() {
             foodsList.forEach(food => {
                 const option = document.createElement('option');
                 option.value = food.id;
-                option.text = food.productBrand 
-                    ? `${food.description} - ${food.productBrand}` 
+                option.text = food.productBrand
+                    ? `${food.description} - ${food.productBrand}`
                     : food.description;
                 foodSelect.appendChild(option);
                 console.log(`Added food option: ${option.text} with ID: ${option.value} to the dropdown.`);
@@ -160,6 +197,14 @@ async function reloadFoodOptions() {
     }
 }
 
+/**
+ * Filters the select list using the current search term while updating the URL
+ * query string so the user's search state is reflected in the browser history.
+ *
+ * @param {string} searchTerm The text entered by the user.
+ * @param {HTMLSelectElement} foodSelect The dropdown being filtered.
+ * @param {Array<{ value: string, text: string }>} originalOptions The full set of options before filtering.
+ */
 async function filterFoodOptions(searchTerm, foodSelect, originalOptions) {
     // Update the query string with the search value
     const newUrl = new URL(window.location);

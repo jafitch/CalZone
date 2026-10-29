@@ -116,6 +116,24 @@ internal class UIProgram
                         //Load Entries
                         getEntries(apiClient);
                         break;
+                    case "h":
+                        //Test that api auth works by attempting to insert a new user into the database after authenticating.
+                        try
+                        {
+                            User newUser = new User
+                            {
+                                Username = "testuser",
+                                Password = "testpassword"
+                            };
+                            var userResponse = apiClient.Post<User>(newUser, "User");
+                            var userResult = userResponse.Content.ReadAsStringAsync().Result;
+                            Console.WriteLine($"User created: {userResult}");
+                        }
+                        catch (Exception ex)
+                        {
+                            Console.WriteLine($"An error occurred: {ex.Message}");
+                        }
+                        break;
                     case "x":
                         //Exit
                         break;
@@ -142,6 +160,7 @@ internal class UIProgram
         Console.WriteLine("Load Customers (e)");
         Console.WriteLine("Load Foods (f)");
         Console.WriteLine("Load Entries (g)");
+        Console.WriteLine("Auth Test (h)");
         Console.WriteLine("Exit (x)");
 
         string operation = Console.ReadLine()!;

@@ -126,10 +126,10 @@ namespace CZ.CalZone.UI.Controllers
                     Id = Guid.NewGuid(),
                     Description = foods.description,
                     ServingSize = (int)actualServingSize,
-                    Calories = (int)Math.Round(rawCalories * scale),
-                    Protein = (int)Math.Round(rawProtein * scale),
-                    Carbs = (int)Math.Round(rawCarbs * scale),
-                    Fats = (int)Math.Round(rawFats * scale)
+                    Calories = Math.Round(rawCalories * scale),
+                    Protein = Math.Round(rawProtein * scale),
+                    Carbs = Math.Round(rawCarbs * scale),
+                    Fats = Math.Round(rawFats * scale)
                 };
 
                 if (foods.brandName != null)

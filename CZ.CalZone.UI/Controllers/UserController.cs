@@ -1,17 +1,22 @@
-﻿using CZ.CalZone.PL.Entities;
+﻿using CZ.CalZone.PL.Data;
+using CZ.CalZone.PL.Entities;
 using CZ.CalZone.UI.Extensions;
 using CZ.CalZone.UI.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
+using Microsoft.EntityFrameworkCore;
 
 namespace CZ.CalZone.UI.Controllers
 {
     public class UserController : Controller
     {
         private readonly UserManager userManager;
+        private readonly CustomerManager customerManager;
 
-        public UserController(UserManager userManager)
+        public UserController(UserManager userManager, DbContextOptions<CalZoneEntities> options, ILogger<CustomerManager> logger)
         {
             this.userManager = userManager;
+            this.customerManager = new CustomerManager(options, logger);
         }
 
         private ActionResult? EnsureAuthenticated()
@@ -72,6 +77,9 @@ namespace CZ.CalZone.UI.Controllers
                     ViewBag.Error = "Invalid username or password.";
                     return View(user);
                 }
+                var customers = await customerManager.LoadAsync();
+                var customer = customers.FirstOrDefault(c => c.UserId == user.Id);
+                HttpContext?.Session.SetString("customerid", customer.Id.ToString());
 
                 HttpContext?.Session.SetObject("user", user);
                 HttpContext?.Session.SetString("username", user.Username);

@@ -12,8 +12,21 @@
         <p class="error">@ViewBag.Error</p>
     }
     <form asp-action="Edit">
-        <div asp-validation-summary="ModelOnly" class="error"></div>
-        <input type="hidden" asp-for="Id" />
+        <div class="form-group">
+            <label asp-for="FirstName"></label>
+            <input asp-for="FirstName" />
+            <span asp-validation-for="FirstName" class="error"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="LastName"></label>
+            <input asp-for="LastName" />
+            <span asp-validation-for="LastName" class="error"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="Birthdate"></label>
+            <input asp-for="Birthdate" type="date" />
+            <span asp-validation-for="Birthdate" class="error"></span>
+        </div>
         <div class="form-group">
             <label asp-for="Email"></label>
             <input asp-for="Email" />
@@ -21,7 +34,7 @@
         </div>
         <div class="form-group">
             <label asp-for="Phone"></label>
-            <input asp-for="Phone"/>
+            <input asp-for="Phone" />
             <span asp-validation-for="Phone" class="error"></span>
         </div>
         <div class="form-group">
@@ -35,9 +48,34 @@
             <span asp-validation-for="Height" class="error"></span>
         </div>
         <div class="form-group">
+            <label asp-for="Gender"></label>
+            <select asp-for="Gender">
+                <option value="">-- Select --</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+            </select>
+            <span asp-validation-for="Gender" class="error"></span>
+        </div>
+        <div class="form-group">
             <label asp-for="ActivityLevel"></label>
-            <input asp-for="ActivityLevel" />
+            <select asp-for="ActivityLevel">
+                <option value="">-- Select --</option>
+                <option value="1">Sedentary (Office Job)</option>
+                <option value="2">Light Exercise (1-2 Days a Week) </option>
+                <option value="3">Moderate Exercise (3-5 Days a Week) </option>
+                <option value="4">Heavy Exercise (6-7 Days a Week) </option>
+                <option value="5">Athlete(2x Per Day)</option>
+            </select>
             <span asp-validation-for="ActivityLevel" class="error"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="WeightGoal"></label>
+            <select asp-for="WeightGoal">
+                <option value="0">Maintain Weight</option>
+                <option value="1">Lose Weight</option>
+                <option value="2">Gain Weight</option>
+            </select>
+            <span asp-validation-for="WeightGoal" class="error"></span>
         </div>
         <div class="form-group">
             <input type="submit" value="Save" />

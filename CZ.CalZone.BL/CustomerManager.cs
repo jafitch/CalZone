@@ -42,6 +42,15 @@
         }
 
 
+        public new async Task<Customer?> LoadByIdAsync(Guid id)
+        {
+            tblCustomer? row = await base.LoadByIdAsync(id);
+            if (row == null)
+                return null;
+
+            return Map<tblCustomer, Customer>(row);
+        }
+
         public async Task<List<Customer>> LoadAsync()
         {
             try

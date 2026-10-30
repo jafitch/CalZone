@@ -3,6 +3,8 @@
 
 @{
     ViewData["Title"] = ViewBag.Title ?? "Create Entry";
+    var customerOptions = ViewBag.Customers as Dictionary<Guid, CZ.CalZone.BL.Models.Customer>
+        ?? new Dictionary<Guid, CZ.CalZone.BL.Models.Customer>();
 }
 <section class="crud">
     <h2>@ViewBag.Title</h2>
@@ -24,14 +26,19 @@
         </div>
         <div class="form-group">
             <label asp-for="CustomerId">Customer</label>
-            <select asp-for="CustomerId" asp-items="@(ViewBag.CustomerId as SelectList)"></select>
+            <select asp-for="CustomerId">
+                @foreach (var customer in customerOptions)
+                {
+                    <option value="@customer.Key">@customer.Value.FirstName @customer.Value.LastName</option>
+                }
+            </select>
         </div>
         <div class="form-group">
             <label asp-for="FoodId">Food</label>
             <input type="text" id="foodSearch" placeholder="Search food..." />
             <br />
             <br />
-            <select id="FoodId" name="FoodId" asp-items="@(ViewBag.FoodId as SelectList)"></select>
+            <select id="FoodId" name="FoodId" asp-items="@(ViewBag.FoodOptions as SelectList)"></select>
         </div>
         <div class="form-group">
             <label asp-for="Quantity"></label>

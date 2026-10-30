@@ -1,105 +1,107 @@
-﻿using CZ.CalZone.PL.Entities;
+﻿using CZ.CalZone.BL.Models;
 using CZ.CalZone.UI.Extensions;
 using CZ.CalZone.UI.Models;
+using FVTC.Utility;
 using Microsoft.AspNetCore.Mvc;
+using System.Net;
 
 namespace CZ.CalZone.UI.Controllers
 {
-    public class UserController : Controller
+    public class UserController : GenericController<User>
     {
-        private readonly UserManager userManager;
-
-        public UserController(UserManager userManager)
+        public UserController(
+            ApiClient httpClient,
+            ILogger<GenericController<User>> logger)
+            : base(httpClient, logger)
         {
-            this.userManager = userManager;
         }
 
-        private ActionResult? EnsureAuthenticated()
+        public override IActionResult Index()
         {
-            if (!Authenticate.IsAuthenticated(HttpContext))
-            {
-                return RedirectToAction(nameof(Login), "User",
-                    new { returnUrl = $"{Request.Path}{Request.QueryString}" });
-            }
+            ActionResult? auth = EnsureAuthenticated();
+            if (auth != null) return auth;
 
-            return null;
+            User? signedIn = CurrentUser();
+            if (signedIn == null)
+                return RedirectToAction(nameof(Login));
+
+            try
+            {
+                ViewBag.Title = "List of Users";
+                List<User> users = apiClient.GetList<User>("User")
+                    .Where(u => u.Id == signedIn.Id)
+                    .ToList();
+                return View(users);
+            }
+            catch (Exception ex)
+            {
+                ViewBag.Error = ex.Message;
+                return View(new List<User>());
+            }
+        }
+
+        public override IActionResult Details(Guid id)
+        {
+            User? user = FindOwnUser(id);
+            if (user == null)
+                return OwnUserMissing();
+
+            ViewBag.Title = "Details for User";
+            return View(user);
+        }
+
+        public override IActionResult Edit(Guid id)
+        {
+            User? user = FindOwnUser(id);
+            if (user == null)
+                return OwnUserMissing();
+
+            ViewBag.Title = "Edit for User";
+            return View(user);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public override IActionResult Edit(Guid id, User user, bool rollback = false)
+        {
+            if (FindOwnUser(id) == null)
+                return OwnUserMissing();
+
+            return base.Edit(id, user, rollback);
+        }
+
+        public override IActionResult Delete(Guid id)
+        {
+            User? user = FindOwnUser(id);
+            if (user == null)
+                return OwnUserMissing();
+
+            ViewBag.Title = "Delete for User";
+            return View(user);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public override IActionResult Delete(Guid id, User user, bool rollback = false)
+        {
+            if (FindOwnUser(id) == null)
+                return OwnUserMissing();
+
+            return base.Delete(id, user, rollback);
         }
 
         [HttpGet]
         public IActionResult Register()
         {
-            return View();
-        }
-
-        public IActionResult Logout()
-        {
-            HttpContext?.Session.SetObject("user", null!);
-            HttpContext?.Session.SetString("username", string.Empty);
-            return RedirectToAction(nameof(HomeController.Index), "Home");
-        }
-
-        [HttpGet]
-        public IActionResult Login(string returnUrl)
-        {
-            TempData["returnurl"] = returnUrl;
-            ViewBag.Title = "Login";
             return View(new User());
         }
 
         [HttpPost]
-        public async Task<IActionResult> Login(User user)
-        {
-            ViewBag.Title = "Login";
-
-            if (string.IsNullOrWhiteSpace(user.Username))
-            {
-                ViewBag.Error = "Enter your username.";
-                return View(user);
-            }
-
-            if (string.IsNullOrWhiteSpace(user.Password))
-            {
-                ViewBag.Error = "Enter your password.";
-                return View(user);
-            }
-
-            try
-            {
-                bool result = await userManager.Login(user);
-                if (!result)
-                {
-                    ViewBag.Title = "Login";
-                    ViewBag.Error = "Invalid username or password.";
-                    return View(user);
-                }
-
-                HttpContext?.Session.SetObject("user", user);
-                HttpContext?.Session.SetString("username", user.Username);
-
-                if (TempData?["returnurl"] != null)
-                {
-                    return Redirect(TempData["returnurl"]?.ToString()!);
-                }
-
-                return RedirectToAction(nameof(Index), "Entry");
-            }
-            catch (LoginFailureException)
-            {
-                ViewBag.Error = "Invalid username or password.";
-                return View(user);
-            }
-            catch (Exception)
-            {
-                ViewBag.Error = "Unkown error. Please contact support.";
-                return View(user);
-            }
-        }
-
-        [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Register(User user, string confirmPassword)
+        public IActionResult Register(User user, string confirmPassword)
         {
             ViewBag.Title = "Create account";
+
             try
             {
                 if (string.IsNullOrWhiteSpace(user.Username))
@@ -114,160 +116,140 @@ namespace CZ.CalZone.UI.Controllers
                     return View(user);
                 }
 
-                if (string.IsNullOrWhiteSpace(confirmPassword))
-                {
-                    ViewBag.Error = "Confirm your password.";
-                    return View(user);
-                }
-
                 if (user.Password != confirmPassword)
                 {
-                    ViewBag.Error = "Passwords don’t match. Please try again.";
+                    ViewBag.Error = "Passwords don't match.";
                     return View(user);
                 }
 
-                user.Password = UserManager.GetHash(user.Password);
-                await userManager.InsertAsync(user);
-                ViewBag.Message = "Account created. You can log in now.";
-                return View(nameof(Login), new User { Username = user.Username });
+                // Send registration request to API
+                var response = apiClient.Post<User>(user, "User/Register");
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    ViewBag.Error = response.StatusCode == HttpStatusCode.Conflict
+                        ? "That username is already taken."
+                        : "Unable to create account.";
+                    return View(user);
+                }
+
+                apiClient.ClearToken();
+                apiClient.DefaultRequestHeaders.Authorization = null;
+                HttpStatusCode signIn = apiClient.Authenticate(user.Username, user.Password);
+                if (signIn != HttpStatusCode.OK || apiClient.loggedInUser == null)
+                {
+                    ViewBag.Error = "Account created, but sign-in failed. Please log in.";
+                    return View(nameof(Login), new User { Username = user.Username });
+                }
+
+                SignIn();
+                return RedirectToAction(nameof(CustomerController.Create), "Customer");
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                ViewBag.Error = "Unkown error. Please contact support";
+                ViewBag.Error = ex.Message;
                 return View(user);
             }
         }
 
-        public async Task<ActionResult> Index()
+        [HttpGet]
+        public IActionResult Login(string returnUrl)
         {
-            ActionResult? auth = EnsureAuthenticated();
-            if (auth != null) return auth;
+            TempData["returnurl"] = returnUrl;
+            ViewBag.Title = "Login";
 
-            ViewBag.Title = "Users";
-            return View(await userManager.LoadAsync());
-        }
-
-        public async Task<ActionResult> Details(Guid id)
-        {
-            ActionResult? auth = EnsureAuthenticated();
-            if (auth != null) return auth;
-
-            ViewBag.Title = "User Details";
-            tblUser row = await userManager.LoadByIdAsync(id);
-            if (row == null) return NotFound();
-
-            User user = userManager.Map<tblUser, User>(row);
-            user.Password = string.Empty;
-            return View(user);
-        }
-
-        public ActionResult Create()
-        {
-            ActionResult? auth = EnsureAuthenticated();
-            if (auth != null) return auth;
-
-            ViewBag.Title = "Create a User";
             return View(new User());
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<ActionResult> Create(User user)
+        public IActionResult Login(User user)
         {
-            ActionResult? auth = EnsureAuthenticated();
-            if (auth != null) return auth;
+            ViewBag.Title = "Login";
 
             try
             {
-                user.Password = UserManager.GetHash(user.Password);
-                await userManager.InsertAsync(user);
-                return RedirectToAction(nameof(Index));
-            }
-            catch (Exception ex)
-            {
-                ViewBag.Title = "Create a User";
-                ViewBag.Error = ex.Message;
-                return View(user);
-            }
-        }
-
-        public async Task<ActionResult> Edit(Guid id)
-        {
-            ActionResult? auth = EnsureAuthenticated();
-            if (auth != null) return auth;
-
-            ViewBag.Title = "Edit a User";
-            tblUser row = await userManager.LoadByIdAsync(id);
-            if (row == null) return NotFound();
-
-            User user = userManager.Map<tblUser, User>(row);
-            user.Password = string.Empty;
-            return View(user);
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<ActionResult> Edit(Guid id, User user)
-        {
-            ActionResult? auth = EnsureAuthenticated();
-            if (auth != null) return auth;
-
-            try
-            {
-                user.Id = id;
-                if (!string.IsNullOrWhiteSpace(user.Password))
+                if (string.IsNullOrWhiteSpace(user.Username))
                 {
-                    user.Password = UserManager.GetHash(user.Password);
-                }
-                else
-                {
-                    tblUser existing = await userManager.LoadByIdAsync(id);
-                    user.Password = existing.Password;
+                    ViewBag.Error = "Enter your username.";
+                    return View(user);
                 }
 
-                await userManager.UpdateAsync(user);
-                return RedirectToAction(nameof(Index));
+                if (string.IsNullOrWhiteSpace(user.Password))
+                {
+                    ViewBag.Error = "Enter your password.";
+                    return View(user);
+                }
+
+                // Authenticate using the API
+                apiClient.ClearToken();
+                apiClient.DefaultRequestHeaders.Authorization = null;
+                HttpStatusCode result = apiClient.Authenticate(
+                    user.Username,
+                    user.Password);
+
+                if (result != HttpStatusCode.OK || apiClient.loggedInUser == null)
+                {
+                    ViewBag.Error = "Invalid username or password.";
+                    return View(user);
+                }
+
+                SignIn();
+
+                string? returnUrl = TempData["returnurl"]?.ToString();
+
+                if (!string.IsNullOrEmpty(returnUrl) &&
+                    Url.IsLocalUrl(returnUrl))
+                {
+                    return Redirect(returnUrl);
+                }
+
+                return RedirectToAction(nameof(Index), "Entry");
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                ViewBag.Title = "Edit a User";
-                ViewBag.Error = ex.Message;
+                ViewBag.Error = "Unknown error. Please contact support.";
                 return View(user);
             }
         }
 
-        public async Task<ActionResult> Delete(Guid id)
+        public IActionResult Logout()
         {
-            ActionResult? auth = EnsureAuthenticated();
-            if (auth != null) return auth;
+            HttpContext.Session.Remove("user");
+            HttpContext.Session.Remove("username");
+            HttpContext.Session.Remove("jwt");
 
-            ViewBag.Title = "Delete a User";
-            tblUser row = await userManager.LoadByIdAsync(id);
-            if (row == null) return NotFound();
-
-            User user = userManager.Map<tblUser, User>(row);
-            user.Password = string.Empty;
-            return View(user);
+            return RedirectToAction(nameof(HomeController.Index), "Home");
         }
 
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<ActionResult> Delete(Guid id, User user)
+        private User? FindOwnUser(Guid id)
+        {
+            if (EnsureAuthenticated() != null)
+                return null;
+
+            User? signedIn = CurrentUser();
+            if (signedIn == null || signedIn.Id != id)
+                return null;
+
+            return apiClient.GetItem<User>("User", id);
+        }
+
+        private IActionResult OwnUserMissing()
         {
             ActionResult? auth = EnsureAuthenticated();
             if (auth != null) return auth;
 
-            try
-            {
-                await userManager.DeleteAsync(id);
-                return RedirectToAction(nameof(Index));
-            }
-            catch (Exception ex)
-            {
-                ViewBag.Title = "Delete a User";
-                ViewBag.Error = ex.Message;
-                return View(user);
-            }
+            return NotFound();
+        }
+
+        private void SignIn()
+        {
+            User signedIn = apiClient.loggedInUser;
+            signedIn.Password = string.Empty;
+
+            HttpContext.Session.SetObject("user", signedIn);
+            HttpContext.Session.SetString("username", signedIn.Username);
+            HttpContext.Session.SetString("jwt", apiClient.Token);
         }
     }
-}
+} 

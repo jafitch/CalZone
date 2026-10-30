@@ -39,6 +39,38 @@ public class UserController : GenericController<User, UserManager, CalZoneEntiti
             return Ok(response);
         }
 
+        [HttpPost("register")]
+        public async Task<IActionResult> Register(User user)
+        {
+            try
+            {
+                if (user == null ||
+                    string.IsNullOrWhiteSpace(user.Username) ||
+                    string.IsNullOrWhiteSpace(user.Password))
+                {
+                    return BadRequest(new { message = "Username and password are required." });
+                }
+
+                var manager = new UserManager(options, logger);
+                bool usernameTaken = (await manager.LoadAsync())
+                    .Any(u => u.Username == user.Username);
+
+                if (usernameTaken)
+                    return Conflict(new { message = "That username is already taken." });
+
+                Guid id = await manager.InsertAsync(user);
+                if (id == Guid.Empty)
+                    return Conflict(new { message = "That username is already taken." });
+
+                return Ok(new Dictionary<string, string> { ["id"] = id.ToString() });
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Registration failed for {Username}", user?.Username);
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+            }
+        }
+
         [Microsoft.AspNetCore.Authorization.Authorize]
         [HttpGet("GetAll")]
         public IActionResult GetAll()

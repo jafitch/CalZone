@@ -145,13 +145,16 @@ namespace CZ.CalZone.UI.Controllers
             return Guid.Empty;
         }
 
-        public async Task<ActionResult> Index()
+        public async Task<ActionResult> Index(DateTime? date)
         {
             ActionResult? auth = EnsureAuthenticated();
             if (auth != null) return auth;
 
             User? user = GetLoggedInUser();
             if (user == null) return RedirectToAction(nameof(UserController.Login), "User");
+
+            var selectedDate = (date ?? DateTime.Today).Date;
+            ViewBag.SelectedDate = selectedDate;
 
             ViewBag.Title = "Food Entries";
             await LoadLookupsAsync(userId: user.Id);
@@ -164,7 +167,7 @@ namespace CZ.CalZone.UI.Controllers
             if (customer != null)
             {
                 // 1. Fetch BL progress
-                var blProgress = await customerManager.GetDailyProgressAsync(customer.Id, DateTime.Today);
+                var blProgress = await customerManager.GetDailyProgressAsync(customer.Id, selectedDate);
 
                 // 2. Map to your exact UI ViewModel
                 ViewBag.Progress = new CZ.CalZone.UI.ViewModels.CalorieProgress

@@ -9,9 +9,244 @@
     // Cast to your UI ViewModel
     var progress = ViewBag.Progress as CZ.CalZone.UI.ViewModels.CalorieProgress;
     var calorieColor = progress != null && progress.CurrentCalories > progress.GoalCalories ? "bg-danger" : "bg-success";
+
+    ViewData["BodyClass"] = "dashboard-page";
+    ViewData["HideFooter"] = true;
+
+    var selectedDate = ViewBag.SelectedDate is DateTime date
+    ? date.Date
+    : DateTime.Today;
 }
 
-<section class="crud">
+<section class="dashboard">
+    <div class="dashboard__layout">
+        <div class="dashboard__week">
+            @{
+                var today = DateTime.Today;
+                var daysSinceMonday = ((int)selectedDate.DayOfWeek + 6) % 7;
+                var weekStart = selectedDate.AddDays(-daysSinceMonday);
+            }
+
+            <div class="weekly-bar">
+                @for (var i = 0; i < 7; i++)
+                {
+                    var day = weekStart.AddDays(i);
+                    var isSelected = day == selectedDate;
+
+                    <a class="weekly-bar__ticket @(isSelected ? "is-selected" : "")"
+                       asp-controller="Entry"
+                       asp-action="Index"
+                       asp-route-date="@day.ToString("yyyy-MM-dd")"
+                       aria-current="@(isSelected ? "date" : null)">
+
+                        <span class="weekly-bar__day">
+                            @day.ToString("ddd")
+                        </span>
+
+                        <span class="weekly-bar__date">
+                            @day.ToString("MMM d")
+                        </span>
+
+                        @if (day == today)
+                        {
+                            <span class="weekly-bar__status">Today</span>
+                        }
+                    </a>
+                }
+            </div>
+        </div>
+
+        <div class="dashboard__nutrition">
+            @if (progress != null)
+            {
+                <div class="daily-totals">
+                    <h2>Daily totals</h2>
+
+                    <div class="daily-totals__item">
+                        <div class="daily-totals__label">
+                            <h3>Calories</h3>
+                            <span>
+                                @progress.CurrentCalories.ToString("0") /
+                                @progress.GoalCalories.ToString("0") cal
+                            </span>
+                        </div>
+
+                        <div class="daily-totals__track">
+                            <div class="daily-totals__fill @(progress.CurrentCalories > progress.GoalCalories ? "is-over" : "")"
+                                 style="width: @(progress.ProgressPercentage.ToString(System.Globalization.CultureInfo.InvariantCulture))%;">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="daily-totals__item">
+                        <div class="daily-totals__label">
+                            <h3>Protein</h3>
+                            <span>
+                                @progress.CurrentProtein.ToString("0") /
+                                @progress.GoalProtein.ToString("0") g
+                            </span>
+                        </div>
+
+                        <div class="daily-totals__track">
+                            <div class="daily-totals__fill daily-totals__fill--protein"
+                                 style="width: @(progress.ProteinProgressPercentage.ToString(System.Globalization.CultureInfo.InvariantCulture))%;">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="daily-totals__item">
+                        <div class="daily-totals__label">
+                            <h3>Carbs</h3>
+                            <span>
+                                @progress.CurrentCarbs.ToString("0") /
+                                @progress.GoalCarbs.ToString("0") g
+                            </span>
+                        </div>
+
+                        <div class="daily-totals__track">
+                            <div class="daily-totals__fill daily-totals__fill--carbs"
+                                 style="width: @(progress.CarbsProgressPercentage.ToString(System.Globalization.CultureInfo.InvariantCulture))%;">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="daily-totals__item">
+                        <div class="daily-totals__label">
+                            <h3>Fats</h3>
+                            <span>
+                                @progress.CurrentFats.ToString("0") /
+                                @progress.GoalFats.ToString("0") g
+                            </span>
+                        </div>
+
+                        <div class="daily-totals__track">
+                            <div class="daily-totals__fill daily-totals__fill--fats"
+                                 style="width: @(progress.FatsProgressPercentage.ToString(System.Globalization.CultureInfo.InvariantCulture))%;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="dashboard__receipt">
+            <div class="daily-log">
+                <div class="daily-log__heading">
+                    <h2>Calzone</h2>
+                    <p>Your daily Receipt</p>
+                    <time datetime="@selectedDate.ToString("yyyy-MM-dd")">
+                        @selectedDate.ToString("dddd, MMMM d, yyyy")
+                    </time>
+                </div>
+
+                <div class="daily-log__actions">
+                    <a asp-action="Create">+ Add Item</a>
+                </div>
+
+                @{
+                    var todaysEntries = Model
+                        .Where(e => e.Date.Date == selectedDate)
+                        .OrderBy(e => e.Date)
+                        .ToList();
+
+                    var meals = todaysEntries
+                    .GroupBy(e => e.Meal)
+                    .OrderBy(group => group.Key.ToString().ToLowerInvariant() switch
+                    {
+                        "breakfast" => 0,
+                        "lunch" => 1,
+                        "dinner" => 2,
+                        "snack" => 3,
+                        "other" => 4
+                    });
+                }
+
+                <div class="daily-log__entries">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th scope="col">Food / Qty</th>
+                                <th scope="col">Cal</th>
+                                <th scope="col">P (g)</th>
+                                <th scope="col">C (g)</th>
+                                <th scope="col">F (g)</th>
+                            </tr>
+                        </thead>
+
+                        @foreach (var meal in meals)
+                        {
+                            <tbody>
+                                <tr class="daily-log__meal">
+                                    <th colspan="5" scope="rowgroup">@meal.Key</th>
+                                </tr>
+
+                                @foreach (var item in meal)
+                                {
+                                    foods.TryGetValue(item.FoodId, out var food);
+                                    customers.TryGetValue(item.CustomerId, out var customer);
+
+                                    <tr class="daily-log__food">
+                                        <td>
+                                            <span class="daily-log__food-name">
+                                                @(food == null
+                                                    ? "Food unavailable"
+                                                    : $"{food.ProductBrand} {food.Description}")
+                                            </span>
+
+                                            <small>Quantity: @item.Quantity</small>
+
+                                            <div class="daily-log__item-actions">
+                                                <a asp-action="Edit"
+                                                   asp-route-id="@item.Id">Edit</a>
+
+                                                <a asp-action="Delete"
+                                                   asp-route-id="@item.Id">Delete</a>
+                                            </div>
+                                        </td>
+
+                                        <td>@(food == null ? "—" : (food.Calories * item.Quantity).ToString("0.#"))</td>
+                                        <td>@(food == null ? "—" : (food.Protein * item.Quantity).ToString("0.#"))</td>
+                                        <td>@(food == null ? "—" : (food.Carbs * item.Quantity).ToString("0.#"))</td>
+                                        <td>@(food == null ? "—" : (food.Fats * item.Quantity).ToString("0.#"))</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        }
+
+                        @if (!todaysEntries.Any())
+                        {
+                            <tbody>
+                                <tr>
+                                    <td colspan="5" class="daily-log__empty">
+                                        Let's Get Started!
+                                    </td>
+                                </tr>
+                            </tbody>
+                        }
+                    </table>
+                </div>
+
+                <div class="daily-log__bottom">
+
+                    <p>P = Protein · C = Carbs · F = Fat</p>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        const foodList = document.querySelector(".daily-log__entries");
+
+        if (foodList) {
+            foodList.scrollTop = foodList.scrollHeight;
+        }
+    </script>
+}
+
+@* <section class="crud">
     <h2>@ViewBag.Title</h2>
 
     <p>
@@ -109,4 +344,4 @@
             }
         </tbody>
     </table>
-</section>
+</section> *@

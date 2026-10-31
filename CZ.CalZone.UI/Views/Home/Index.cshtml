@@ -4,15 +4,67 @@
 
 <section class="welcome">
     <div class="welcome__text">
-        <h1>Cal-Zone</h1>
-        <h2>Calorie Tracking</h2>
+        <h1>Calorie Tracking</h1>
+        <p>Keep your meals, calories, and progress in one interactive dashboard.</p>
+        <a class="welcome__cta"
+           asp-controller="User"
+           asp-action="Register">
+            Get started
+        </a>
     </div>
 
-    <img src="~/images/calzone.png" alt="Calzone mascot"/>
+    <div class="welcome__visual">
+
+    
+
+        <div class="receipt">
+            <div class="receipt__header">
+                <h2>Calzone</h2>
+                <p>Your daily breakdown</p>
+                <small>Wed, Oct 28, 2026</small>
+            </div>
+
+            <div class="receipt__items">
+                <div class="receipt__item">
+                    <div>
+                        <p>Oatmeal</p>
+                    </div>
+                    <p>350</p>
+                </div>
+
+                <div class="receipt__item">
+                    <div>
+                        <p>Chicken Fajita Bowl</p>
+                    </div>
+                    <p>550</p>
+                </div>
+
+                <div class="receipt__item">
+                    <div>
+                        <p>Yogurt Parfait</p>
+                    </div>
+                    <p>300</p>
+                </div>
+
+                <div class="receipt__item">
+                    <div>
+                        <p>Margherita Pizza</p>
+                    </div>
+                    <p>650</p>
+                </div>
+
+            </div>
+
+            <div class="receipt__total">
+                <p>Total calories</p>
+                <p>1,850</p>
+            </div>
+
+            <p class="receipt__thanks">Keep up the great work!</p>
+        </div>
+        <img class="welcome__mascot" src="~/images/calzone-showcase.png" alt="Calzone mascot" />
+    </div>
 </section>
 
 <div class="checkered-divider" aria-hidden="true"></div>
 
-<section class="intro">
-
-</section>

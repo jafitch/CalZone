@@ -45,7 +45,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     searchInput.addEventListener('blur', async function () {
         // If the dropdown already has options, avoid queries that would overwrite a valid
         // local list while the user is still narrowing their selection.
-        if (foodSelect.options.length !== 0 && foodSelect.options[0].disabled) {
+        if (foodSelect.options.length !== 0 && !foodSelect.options[0].disabled) {
             // If there are already options, do not fetch from SearchFDC
             console.log('Local options exist, skipping USDA FDC search.');
             return;

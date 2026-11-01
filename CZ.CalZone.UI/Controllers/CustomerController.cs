@@ -94,7 +94,7 @@ namespace CZ.CalZone.UI.Controllers
                 customer.UserId = user.Id;
 
                 await customerManager.InsertAsync(customer);
-                return RedirectToAction(nameof(Index));
+                return RedirectToAction("Index", "Entry");
             }
 
             catch (Exception ex)
@@ -143,7 +143,7 @@ namespace CZ.CalZone.UI.Controllers
 
                 await customerManager.UpdateAsync(customer);
 
-                return RedirectToAction(nameof(Index));
+                return RedirectToAction("Index","Entry");
             }
             catch (Exception ex)
             {

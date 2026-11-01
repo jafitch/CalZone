@@ -64,7 +64,11 @@
                 <div class="nav__utilities">
                     <span id="user-greeting">
                         <span id="time-greeting">Welcome</span>,&nbsp;
-                        <span class="utility-username">@Context.Session.GetString("username")</span>
+                        <span class="utility-username">
+                            <a asp-controller="Customer" asp-action="Edit" asp-route-id="@Context.Session.GetString("customerid")">
+                                @Context.Session.GetString("username")
+                            </a>
+                        </span>
                     </span>
 
                     <a asp-controller="User" asp-action="Logout">Log out</a>

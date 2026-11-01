@@ -80,17 +80,7 @@ namespace CZ.CalZone.UI.Controllers
                 var customers = await customerManager.LoadAsync();
                 var customer = customers.FirstOrDefault(c => c.UserId == user.Id);
 
-                // Assign CustomerID to TempData
-                if (customer != null && customer.Id != null)
-                {
-                    TempData["customerid"] = customer.Id.ToString();
-                    HttpContext?.Session.SetString("customerid", customer.Id.ToString());
-                }
-                else
-                {
-                    TempData["customerid"] = null;
-                }
-
+                
                 HttpContext?.Session.SetObject("user", user);
                 HttpContext?.Session.SetString("username", user.Username);
 

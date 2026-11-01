@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="~/CZ.CalZone.UI.styles.css" asp-append-version="true" />
     <link rel="stylesheet" href="https://use.typekit.net/tub1jio.css">
 </head>
-<body>
+<body class="@ViewData["BodyClass"]">
     @* <header>
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
             <div class="container-fluid">
@@ -114,9 +114,12 @@
         </main>
     @* </div> *@
 
-    <footer>
-        <p>&copy; 2026 CalZone</p>
-    </footer>
+    @if (ViewData["HideFooter"] is not true)
+        {
+            <footer>
+                <p>&copy; 2026 CalZone</p>
+            </footer>
+        }
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

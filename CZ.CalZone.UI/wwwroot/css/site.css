@@ -13,6 +13,7 @@
 * {
     margin: 0;
     padding: 0;
+    box-sizing: border-box;
 }
 
 body {
@@ -32,7 +33,7 @@ header {
     justify-content: space-between;
     align-items: center;
     padding: 1.2rem 3.5rem;
-    margin-bottom: 4rem;
+    /*margin-bottom: 4rem;*/
 
     h1 {
         a {
@@ -178,6 +179,114 @@ footer {
     background-position: center top;
 }
 
+.receipt {
+    background-color: #fffdf5;
+    color: var(--color-espresso);
+    padding: 2rem;
+    font-family: "Courier New", monospace;
+    font-size: 0.95rem;
+    box-shadow: 0 5px 18px rgb(58 36 27 / 12%);
+    position: relative;
+    transform: rotate(3deg);
+
+    .receipt__header {
+        text-align: center;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px dashed var(--color-espresso);
+
+        h2 {
+            margin: 0;
+            color: var(--color-tomato);
+            font-family: "roca", serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+        }
+
+        p:nth-of-type(1) {
+            margin: 0.25rem 0;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        p:nth-of-type(2) {
+            font-size: 0.8rem;
+        }
+    }
+
+    .receipt__items {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+        padding: 1.5rem 0;
+
+        .receipt__item {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            align-items: end;
+            gap: 1rem;
+
+            h3 {
+                margin: 0;
+                font-family: inherit;
+                font-size: 1rem;
+                font-weight: 700;
+            }
+
+            p {
+                margin: 0.2rem 0 0;
+            }
+
+            > span {
+                font-variant-numeric: tabular-nums;
+            }
+        }
+    }
+
+    .receipt__total {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 1rem;
+        padding-top: 1.25rem;
+        border-top: 1px dashed var(--color-espresso);
+        text-transform: uppercase;
+
+        p:last-of-type {
+            font-size: 1.4rem;
+            font-variant-numeric: tabular-nums;
+        }
+    }
+
+    .receipt__thanks {
+        margin: 1.5rem 0 0;
+        text-align: center;
+        font-size: 0.85rem;
+    }
+
+    &::before,
+    &::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        width: 100%;
+        height: 6px;
+        background-color: #fffdf5;
+        mask-image: conic-gradient( from 135deg at 50% 0, #000 0deg 90deg, transparent 90deg );
+        mask-size: 12px 6px;
+        mask-repeat: repeat-x;
+        pointer-events: none;
+    }
+
+    &::before {
+        top: -6px;
+    }
+
+    &::after {
+        bottom: -6px;
+        transform: rotate(180deg);
+    }
+}
+
 
 
 
@@ -188,38 +297,91 @@ footer {
 
 .welcome {
     display: flex;
+    align-items: center;
     justify-content: center;
-    gap: 5rem;
-    margin-bottom: 5rem;
+    margin: 0 auto 5rem auto;
+    gap: 12rem;
+    padding: 3rem 2rem;
+    width: clamp(1px, 100%, 2000px);
 
     .welcome__text {
-        color: var(--color-tomato);
-        display: flex;
-        flex-direction: column;
-        align-items: center;
+        color: var(--color-espresso);
+        transform: translateY(-5rem);
 
         h1 {
-            font-family: "roca", sans-serif;
+            font-family: "roca", serif;
             font-weight: 800;
-            font-size: 6rem;
+            font-size: clamp(3rem, 3vw, 5.5rem);
+            line-height: .7;
+            text-indent: -5px;
         }
 
-        h2 {
+        p {
+            max-width: 500px;
+            margin: 0 0 2rem;
             font-family: "source-sans-3", sans-serif;
+            font-size: 1.5rem;
+        }
+
+        .welcome__cta {
+            display: inline-block;
+            padding: 1rem 2rem;
+            background-color: var(--color-basil);
+            color: var(--color-cream);
+            border-radius: 5px;
+            font-family: "source-sans-3", sans-serif;
+            font-size: 1.3rem;
             font-weight: 700;
-            font-size: 2.5rem;
+            text-decoration: none;
+            width: 65%;
+            text-align: center;
+
+            &:hover {
+                background-color: var(--color-tomato);
+            }
+
+            &:focus-visible {
+                outline: 2px solid var(--color-espresso);
+                outline-offset: 4px;
+            }
         }
     }
 
-    img {
-        width: 28rem;
+    .welcome__visual {
+        position: relative;
+        padding-left: 3rem;
+        width: 32rem;
+        flex-shrink: 0;
+
+        .receipt {
+            width: 100%;
+            padding: 2.5rem;
+            font-size: 1.1rem;
+
+            recepit__header {
+
+                h2 {
+                    font-size: 3rem;
+                }
+            }
+
+            .receipt__items {
+                gap: 1.75rem;
+                padding: 2rem 0;
+            }
+        }
+
+        .welcome__mascot {
+            position: absolute;
+            left: -13rem;
+            bottom: -2rem;
+            z-index: 1;
+            width: 300px;
+            height: auto;
+        }
     }
 }
 
-.intro {
-    background-color: #f1f1f1;
-    min-height: 80vh;
-}
 
 
 
@@ -400,4 +562,450 @@ footer {
 
 .error {
     color: var(--color-tomato);
+}
+
+
+
+
+
+
+/* DASHBOARD --------------------------------------------------------------------------------- */
+body.dashboard-page {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+
+    > header {
+        flex-shrink: 0;
+    }
+
+    > main {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        padding-bottom: 0 !important;
+    }
+
+    .dashboard {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 2rem;
+        box-sizing: border-box;
+        background-image: url("/images/kitchen.png");
+        background-size: cover;
+        background-position: center bottom;
+        background-repeat: no-repeat;
+
+        .dashboard__layout {
+            width: 100%;
+            max-width: 1200px;
+            height: 100%;
+            margin-inline: auto;
+            display: grid;
+            grid-template-columns: 1fr 1.6fr;
+            grid-template-rows: auto minmax(0, 1fr);
+            grid-template-areas:
+                "week week"
+                "nutrition receipt";
+            gap: 2rem;
+
+            > div {
+                border-radius: 5px;
+                background-color: var(--color-cream)
+            }
+
+            .dashboard__week {
+                grid-area: week;
+                width: 80%;
+                height: 10rem;
+                justify-self: center;
+
+                .weekly-bar {
+                    position: relative;
+                    display: grid;
+                    grid-template-columns: repeat(7, minmax(0, 1fr));
+                    gap: 1rem;
+                    padding: 1.25rem 1rem 0.75rem;
+
+                    &::before {
+                        content: "";
+                        position: absolute;
+                        top: 0;
+                        left: 0;
+                        right: 0;
+                        height: 12px;
+                        border: 2px solid var(--color-espresso);
+                        border-radius: 8px;
+                        background: linear-gradient( to bottom, #d9b778, #9b723e );
+                        box-shadow: 0 3px 4px rgb(58 36 27 / 20%);
+                    }
+
+                    .weekly-bar__ticket {
+                        position: relative;
+                        display: flex;
+                        flex-direction: column;
+                        align-items: center;
+                        gap: 0.25rem;
+                        min-height: 100px;
+                        padding: 1rem 0.5rem 0.75rem;
+                        box-sizing: border-box;
+                        background-color: #f5f2eb;
+                        color: var(--color-espresso);
+                        font-family: "Courier New", monospace;
+                        filter: drop-shadow(0 3px 3px rgb(58 36 27 / 18%));
+                        text-decoration: none;
+                        transition: transform 0.15s ease;
+
+                        &:hover {
+                            transform: translateY(3px);
+                        }
+
+                        &:focus-visible {
+                            outline: 3px solid var(--color-tomato);
+                            outline-offset: 5px;
+                        }
+
+                        &::before {
+                            content: "";
+                            position: absolute;
+                            top: -1.4rem;
+                            left: 50%;
+                            width: 10px;
+                            height: 30px;
+                            transform: translateX(-50%);
+                            border: 2px solid var(--color-espresso);
+                            border-radius: 4px;
+                            background-color: #b68a4b;
+                        }
+
+                        &::after {
+                            content: "";
+                            position: absolute;
+                            bottom: -6px;
+                            left: 0;
+                            width: 100%;
+                            height: 6px;
+                            background-color: #f5f2eb;
+                            mask-image: conic-gradient( from 135deg at 50% 0, #000 0deg 90deg, transparent 90deg );
+                            mask-size: 12px 6px;
+                            mask-repeat: repeat-x;
+                            transform: rotate(180deg);
+                            pointer-events: none;
+                        }
+
+                        &.is-selected {
+                            background-image: linear-gradient( var(--color-tomato) 0 2.75rem, transparent 2.75rem );
+
+                            .weekly-bar__day {
+                                color: var(--color-cream);
+                            }
+                        }
+
+                        .weekly-bar__day {
+                            font-size: 1.1rem;
+                            font-weight: 700;
+                            text-transform: uppercase;
+                        }
+
+                        .weekly-bar__date {
+                            margin-top: 0.35rem;
+                            font-size: 0.85rem;
+                        }
+
+                        .weekly-bar__status {
+                            color: var(--color-basil);
+                            font-size: 0.75rem;
+                            font-weight: 700;
+                        }
+                    }
+                }
+            }
+
+            .dashboard__nutrition {
+                grid-area: nutrition;
+                height: 32rem;
+
+                .daily-totals {
+                    height: 100%;
+                    box-sizing: border-box;
+                    overflow-y: auto;
+                    padding: 1.5rem;
+                    background-color: #f5f2eb;
+                    border: 8px solid var(--color-basil);
+                    border-radius: 5px;
+                    box-shadow: 3px 5px 0 rgb(58 36 27 / 20%);
+                    color: var(--color-espresso);
+                    font-family: "source-sans-3", sans-serif;
+
+                    h2 {
+                        margin: 0 0 1.5rem;
+                        color: var(--color-basil);
+                        font-family: "roca", serif;
+                        font-size: 2rem;
+                        font-weight: 800;
+                    }
+
+                    .daily-totals__item {
+                        padding: 1.25rem;
+                        border-radius: 3px;
+
+                        & + .daily-totals__item {
+                            border-top: 1px solid var(--color-sauce);
+                        }
+                    }
+
+                    .daily-totals__label {
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: baseline;
+                        flex-wrap: wrap;
+                        gap: 0.25rem 0.75rem;
+                        margin-bottom: 0.75rem;
+
+                        h3 {
+                            margin: 0;
+                            font-size: 1.1rem;
+                            font-weight: 700;
+                        }
+
+                        span {
+                            font-size: 0.95rem;
+                            font-variant-numeric: tabular-nums;
+                        }
+                    }
+
+                    .daily-totals__track {
+                        height: 20px;
+                        overflow: hidden;
+                        background-color: var(--color-sauce);
+                        border-radius: 10px;
+                    }
+
+                    .daily-totals__fill {
+                        
+                        height: 100%;
+                        max-width: 100%;
+                        background-color: var(--color-basil);
+                        border-radius: inherit;
+
+                        &.daily-totals__fill--protein {
+                            background-color: #0dcaf0;
+                        }
+
+                        &.daily-totals__fill--carbs {
+                            background-color: #ffc107;
+                        }
+
+                        &.daily-totals__fill--fats {
+                            background-color: #0d6efd;
+                        }
+
+                        &.is-over {
+                            background-color: var(--color-tomato);
+                        }
+                    }
+                }
+            }
+
+            .dashboard__receipt {
+                grid-area: receipt;
+                height: 32rem;
+                display: flex;
+
+                .daily-log {
+                    position: relative;
+                    display: flex;
+                    flex-direction: column;
+                    width: 100%;
+                    min-height: 0;
+                    padding: 1.25rem 1.5rem;
+                    box-sizing: border-box;
+                    background-color: #f5f2eb;
+                    color: var(--color-espresso);
+                    font-family: "Courier New", monospace;
+                    filter: drop-shadow(0 5px 8px rgb(58 36 27 / 15%));
+
+                    &::after {
+                        content: "";
+                        position: absolute;
+                        bottom: -6px;
+                        left: 0;
+                        width: 100%;
+                        height: 6px;
+                        background-color: #f5f2eb;
+                        mask-image: conic-gradient( from 135deg at 50% 0, #000 0deg 90deg, transparent 90deg );
+                        mask-size: 12px 6px;
+                        mask-repeat: repeat-x;
+                        transform: rotate(180deg);
+                        pointer-events: none;
+                    }
+
+                    .daily-log__heading {
+                        flex-shrink: 0;
+                        text-align: center;
+
+                        h2 {
+                            margin: 0;
+                            color: var(--color-tomato);
+                            font-family: "roca", serif;
+                            font-size: 2rem;
+                            font-weight: 800;
+                        }
+
+                        p {
+                            margin: 0 0 0.35rem;
+                            text-transform: uppercase;
+                            letter-spacing: 0.15em;
+                            font-size: 1.2rem;
+                        }
+
+                        time {
+                            font-size: 0.9rem;
+                        }
+                    }
+
+                    .daily-log__actions {
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                        flex-shrink: 0;
+                        padding: 0.75rem 0;
+                        font-family: "source-sans-3", sans-serif;
+
+                        a {
+                            color: var(--color-basil);
+                            font-weight: 600;
+                            text-underline-offset: 3px;
+
+                            &:first-child {
+                                padding: 0.5rem 0.85rem;
+                                border-radius: 4px;
+                                background-color: var(--color-basil);
+                                color: var(--color-cream);
+                                text-decoration: none;
+                            }
+
+                            &:focus-visible {
+                                outline: 2px solid var(--color-espresso);
+                                outline-offset: 3px;
+                            }
+                        }
+                    }
+
+                    .daily-log__entries {
+                        flex: 1;
+                        min-height: 0;
+                        overflow: auto;
+
+                        table {
+                            width: 100%;
+                            border-collapse: separate;
+                            border-spacing: 0;
+                            font-size: 0.9rem;
+
+                            th,
+                            td {
+                                padding: 0.4rem;
+                                vertical-align: top;
+
+                                &:first-child {
+                                    text-align: left;
+                                }
+
+                                &:not(:first-child) {
+                                    text-align: right;
+                                    white-space: nowrap;
+                                    font-variant-numeric: tabular-nums;
+                                }
+                            }
+
+                            thead {
+                                th {
+                                    position: sticky;
+                                    top: 0;
+                                    z-index: 1;
+                                    background-color: #f5f2eb;
+                                    border-bottom: 2px solid var(--color-espresso);
+                                }
+                            }
+
+                            tbody {
+                                & + tbody {
+                                    .daily-log__meal th {
+                                        border-top: 1px dashed var(--color-espresso);
+                                    }
+                                }
+                            }
+                        }
+
+                        .daily-log__meal {
+                            th {
+                                padding-top: 0.6rem;
+                                padding-bottom: 0.15rem;
+                                text-transform: uppercase;
+                                font-size: 0.9rem;
+                            }
+                        }
+
+                        .daily-log__food {
+                            .daily-log__food-name {
+                                display: block;
+                            }
+
+                            small {
+                                display: block;
+                                margin-top: 0.15rem;
+                                font-size: 0.75rem;
+                            }
+                        }
+
+                        .daily-log__item-actions {
+                            display: flex;
+                            gap: 0.5rem;
+                            margin-top: 0.2rem;
+
+                            a {
+                                color: var(--color-basil);
+                                font-size: 0.75rem;
+                                text-underline-offset: 3px;
+
+                                &:focus-visible {
+                                    outline: 2px solid var(--color-espresso);
+                                    outline-offset: 3px;
+                                }
+                            }
+                        }
+
+                        .daily-log__empty {
+                            padding: 3rem 0.5rem;
+                            text-align: center;
+                        }
+                    }
+
+                    .daily-log__bottom {
+                        flex-shrink: 0;
+                        margin-top: 0.35rem;
+                        padding-top: 1rem;
+                        border-top: 4px double var(--color-espresso);
+
+                        .daily-log__total {
+                            display: flex;
+                            justify-content: space-between;
+                            gap: 1rem;
+                            text-transform: uppercase;
+                            font-size: 1.1rem;
+                        }
+
+                        p {
+                            margin: 0.75rem 0 0;
+                            font-size: 0.75rem;
+                            text-align: center;
+                        }
+                    }
+                }
+            }
+        }
+    }
 }

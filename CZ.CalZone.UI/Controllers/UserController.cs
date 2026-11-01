@@ -79,10 +79,26 @@ namespace CZ.CalZone.UI.Controllers
                 }
                 var customers = await customerManager.LoadAsync();
                 var customer = customers.FirstOrDefault(c => c.UserId == user.Id);
-                HttpContext?.Session.SetString("customerid", customer.Id.ToString());
+
+                // Assign CustomerID to TempData
+                if (customer != null && customer.Id != null)
+                {
+                    TempData["customerid"] = customer.Id.ToString();
+                    HttpContext?.Session.SetString("customerid", customer.Id.ToString());
+                }
+                else
+                {
+                    TempData["customerid"] = null;
+                }
 
                 HttpContext?.Session.SetObject("user", user);
                 HttpContext?.Session.SetString("username", user.Username);
+
+                // Redirect to customer creation if customer doesn't exist
+                if (customer == null || customer.Id == null)
+                {
+                    return RedirectToAction(nameof(CustomerController.Create), "Customer");
+                }
 
                 if (TempData?["returnurl"] != null)
                 {

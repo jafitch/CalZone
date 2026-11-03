@@ -143,55 +143,63 @@ namespace CZ.CalZone.UI.Controllers
             return guid;
         }
 
-        public async Task<ActionResult> Index(DateTime? date)
+        [Route("Entry/{action}/{date?}")]
+        public override IActionResult Index()
         {
-            ActionResult? auth = EnsureAuthenticated();
-            if (auth != null) return auth;
-
-            User? user = CurrentUser();
-            if (user == null)
-                return RedirectToAction("Login", "User");
-
-            var selectedDate = (date ?? DateTime.Today).Date;
-            ViewBag.SelectedDate = selectedDate;
-
-            ViewBag.Title = "Food Entries";
-            LoadLookups(userId: user.Id);
-
-            List<Customer> customers =
-                apiClient.GetList<Customer>("Customer");
-
-            Customer? customer = customers
-                .FirstOrDefault(c => c.UserId == user.Id);
-
-            List<Entry> entries = new List<Entry>();
-
-            if (customer != null)
+            try
             {
-                entries = apiClient.GetList<Entry>("Entry")
-                    .Where(e => e.CustomerId == customer.Id)
-                    .ToList();
+                ActionResult? auth = EnsureAuthenticated();
+                if (auth != null) return auth;
 
-                Dictionary<Guid, Food> foods = ViewBag.Foods as Dictionary<Guid, Food>
-                    ?? new Dictionary<Guid, Food>();
-                List<Entry> entry = entries
-                    .Where(e => e.Date.Date == selectedDate)
-                    .ToList();
+                User? user = CurrentUser();
+                if (user == null)
+                    return RedirectToAction("Login", "User");
 
-                ViewBag.Progress = new CZ.CalZone.UI.ViewModels.CalorieProgress
+                // Extract date from route data
+                var dateParam = RouteData.Values["date"]?.ToString();
+                var selectedDate = (DateTime.TryParse(dateParam, out var parsedDate) 
+                    ? parsedDate 
+                    : DateTime.Today).Date;
+                
+                ViewBag.SelectedDate = selectedDate;
+                ViewBag.Title = "Food Entries";
+                
+                LoadLookups(userId: user.Id);
+
+                var customers = apiClient.GetList<Customer>("Customer");
+                var customer = customers.FirstOrDefault(c => c.UserId == user.Id);
+
+                var entries = new List<Entry>();
+
+                if (customer != null)
                 {
-                    GoalCalories = customer.DailyCaloricIntake,
-                    CurrentCalories = entry.Sum(e => (foods.GetValueOrDefault(e.FoodId)?.Calories ?? 0) * e.Quantity),
-                    GoalProtein = (customer.DailyCaloricIntake * 0.30) / 4.0,
-                    CurrentProtein = entry.Sum(e => (foods.GetValueOrDefault(e.FoodId)?.Protein ?? 0) * e.Quantity),
-                    GoalCarbs = (customer.DailyCaloricIntake * 0.40) / 4.0,
-                    CurrentCarbs = entry.Sum(e => (foods.GetValueOrDefault(e.FoodId)?.Carbs ?? 0) * e.Quantity),
-                    GoalFats = (customer.DailyCaloricIntake * 0.30) / 9.0,
-                    CurrentFats = entry.Sum(e => (foods.GetValueOrDefault(e.FoodId)?.Fats ?? 0) * e.Quantity)
-                };
-            }
+                    entries = apiClient.GetList<Entry>("Entry")
+                        .Where(e => e.CustomerId == customer.Id)
+                        .ToList();
 
-            return View(entries);
+                    var foods = ViewBag.Foods as Dictionary<Guid, Food> ?? new Dictionary<Guid, Food>();
+                    var filteredEntries = entries.Where(e => e.Date.Date == selectedDate).ToList();
+
+                    ViewBag.Progress = new CZ.CalZone.UI.ViewModels.CalorieProgress
+                    {
+                        GoalCalories = customer.DailyCaloricIntake,
+                        CurrentCalories = filteredEntries.Sum(e => (foods.GetValueOrDefault(e.FoodId)?.Calories ?? 0) * e.Quantity),
+                        GoalProtein = (customer.DailyCaloricIntake * 0.30) / 4.0,
+                        CurrentProtein = filteredEntries.Sum(e => (foods.GetValueOrDefault(e.FoodId)?.Protein ?? 0) * e.Quantity),
+                        GoalCarbs = (customer.DailyCaloricIntake * 0.40) / 4.0,
+                        CurrentCarbs = filteredEntries.Sum(e => (foods.GetValueOrDefault(e.FoodId)?.Carbs ?? 0) * e.Quantity),
+                        GoalFats = (customer.DailyCaloricIntake * 0.30) / 9.0,
+                        CurrentFats = filteredEntries.Sum(e => (foods.GetValueOrDefault(e.FoodId)?.Fats ?? 0) * e.Quantity)
+                    };
+                }
+
+                return View(entries);
+            }
+            catch (Exception ex)
+            {
+                ViewBag.Error = ex.Message;
+                return View(new List<Entry>());
+            }
         }
 
         [NonAction]

@@ -218,6 +218,7 @@ namespace CZ.CalZone.UI.Controllers
             HttpContext.Session.Remove("user");
             HttpContext.Session.Remove("username");
             HttpContext.Session.Remove("jwt");
+            HttpContext.Session.Remove("customerid");
 
             return RedirectToAction(nameof(HomeController.Index), "Home");
         }
@@ -250,6 +251,23 @@ namespace CZ.CalZone.UI.Controllers
             HttpContext.Session.SetObject("user", signedIn);
             HttpContext.Session.SetString("username", signedIn.Username);
             HttpContext.Session.SetString("jwt", apiClient.Token);
+            try
+            {
+                 List<Customer> customers = apiClient.GetList<Customer>("Customer")
+                .Where(c => c.UserId == signedIn.Id)
+                .ToList();
+
+                    if (customers.Count > 0)
+                    {
+                        HttpContext.Session.SetString("customerid", customers[0].Id.ToString());
+                    }
+            }
+            catch (Exception ex)
+            {
+                // Log the exception or handle it as needed
+                // For now, we will just ignore it to avoid crashing the login process
+                Console.WriteLine($"Error retrieving customer: {ex.Message}");
+            }
         }
     }
 } 

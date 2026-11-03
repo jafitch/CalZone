@@ -62,7 +62,17 @@ public class CustomerController : GenericController<Customer>
 
         User? user = CurrentUser();
         customer.UserId = user!.Id;
-        return base.Edit(id, customer, rollback);
+        try
+        {
+            var response = apiClient.Put<Customer>(customer, "Customer", id);
+            var result = response.Content.ReadAsStringAsync().Result;
+            return RedirectToAction("Index", "Entry");
+        }
+        catch (Exception ex)
+        {
+            ViewBag.Error = ex.Message;
+            return View(customer);
+        }
     }
 
     public override IActionResult Delete(Guid id)
@@ -106,7 +116,16 @@ public class CustomerController : GenericController<Customer>
             return RedirectToAction(nameof(UserController.Login), "User");
 
         customer.UserId = user.Id;
-        return base.Create(customer, rollback);
+        
+        var baseResult = base.Create(customer, rollback);
+
+        
+        if (baseResult is RedirectToActionResult redirectResult && redirectResult.ActionName == nameof(Index))
+        {
+            return RedirectToAction("Index", "Entry");
+        }
+
+        return baseResult;
     }
 
     private Customer? FindOwnCustomer(Guid id)

@@ -1,6 +1,7 @@
 ﻿using CZ.CalZone.PL.Data;
 using CZ.CalZone.PL.Entities;
 using CZ.CalZone.UI.Extensions;
+using FVTC.Utility;
 using CZ.CalZone.UI.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -9,41 +10,21 @@ using Newtonsoft.Json;
 
 namespace CZ.CalZone.UI.Controllers
 {
-    public class EntryController : Controller
+    public class EntryController : GenericController<Entry>
     {
-        private readonly EntryManager entryManager;
-        private readonly CustomerManager customerManager;
-        private readonly FoodManager foodManager;
 
-        private User? GetLoggedInUser()
+        public EntryController(
+            ApiClient httpClient,
+            ILogger<GenericController<Entry>> logger)
+            : base(httpClient, logger)
         {
-            return HttpContext?.Session.GetObject<User>("user");
-        }
-
-        public EntryController(DbContextOptions<CalZoneEntities> options, ILoggerFactory loggerFactory)
-        {
-            entryManager = new EntryManager(options, loggerFactory.CreateLogger<EntryManager>());
-            customerManager = new CustomerManager(options, loggerFactory.CreateLogger<CustomerManager>());
-            foodManager = new FoodManager(options, loggerFactory.CreateLogger<FoodManager>());
-        }
-
-        private ActionResult? EnsureAuthenticated()
-        {
-            if (!Authenticate.IsAuthenticated(HttpContext))
-            {
-                return RedirectToAction(nameof(UserController.Login), "User",
-                    new { returnUrl = $"{Request.Path}{Request.QueryString}" });
-            }
-
-            return null;
         }
         
-        private async Task LoadLookupsAsync(Guid? customerId = null, Guid? foodId = null, Guid? userId = null)
+        private void LoadLookups(Guid? customerId = null, Guid? foodId = null, Guid? userId = null)
         {
-            List<Customer> customers = await customerManager.LoadAsync();
-            List<Food> foods = await foodManager.LoadAsync();
+            List<Customer> customers = apiClient.GetList<Customer>("Customer");
+            List<Food> foods = apiClient.GetList<Food>("Food");
 
-            // Only show customers belonging to the logged-in user.
             if (userId.HasValue)
             {
                 customers = customers
@@ -51,13 +32,17 @@ namespace CZ.CalZone.UI.Controllers
                     .ToList();
             }
 
-            ViewBag.CustomerId = new SelectList(
-                customers.Select(c => new { c.Id, Name = $"{c.FirstName} {c.LastName}" }),
-                "Id",
-                "Name",
-                customerId);
+            ViewBag.CustomerOptions = new SelectList(
+                customers.Select(c => new SelectListItem
+                {
+                    Value = c.Id.ToString(),
+                    Text = $"{c.FirstName} {c.LastName}"
+                }),
+                "Value",
+                "Text",
+                customerId?.ToString());
 
-            ViewBag.FoodId = new SelectList(
+            ViewBag.FoodOptions = new SelectList(
                 foods.Select(f => new { f.Id, Name = $"{f.ProductBrand} - {f.Description}" }),
                 "Id",
                 "Name",
@@ -139,10 +124,23 @@ namespace CZ.CalZone.UI.Controllers
                 else
                     newFood.ProductBrand = "Unknown";
 
-                return await foodManager.InsertAsync(newFood);
-            }
+                try
+                {
+                    // Save Food through CalZone API
+                    HttpResponseMessage apiResponse =
+                        apiClient.Post<Food>(newFood, "Food");
 
-            return Guid.Empty;
+                    if (!apiResponse.IsSuccessStatusCode)
+                        return Guid.Empty;
+
+                    return newFood.Id;
+                }
+                catch
+                {
+                    return Guid.Empty;
+                }
+            }
+            return guid;
         }
 
         public async Task<ActionResult> Index(DateTime? date)
@@ -150,210 +148,317 @@ namespace CZ.CalZone.UI.Controllers
             ActionResult? auth = EnsureAuthenticated();
             if (auth != null) return auth;
 
-            User? user = GetLoggedInUser();
-            if (user == null) return RedirectToAction(nameof(UserController.Login), "User");
+            User? user = CurrentUser();
+            if (user == null)
+                return RedirectToAction("Login", "User");
 
             var selectedDate = (date ?? DateTime.Today).Date;
             ViewBag.SelectedDate = selectedDate;
 
             ViewBag.Title = "Food Entries";
-            await LoadLookupsAsync(userId: user.Id);
+            LoadLookups(userId: user.Id);
 
-            List<Customer> customers = await customerManager.LoadAsync();
-            Customer? customer = customers.FirstOrDefault(c => c.UserId == user.Id);
+            List<Customer> customers =
+                apiClient.GetList<Customer>("Customer");
+
+            Customer? customer = customers
+                .FirstOrDefault(c => c.UserId == user.Id);
 
             List<Entry> entries = new List<Entry>();
 
             if (customer != null)
             {
-                // 1. Fetch BL progress
-                var blProgress = await customerManager.GetDailyProgressAsync(customer.Id, selectedDate);
-
-                // 2. Map to your exact UI ViewModel
-                ViewBag.Progress = new CZ.CalZone.UI.ViewModels.CalorieProgress
-                {
-                    CurrentCalories = blProgress.CurrentCalories,
-                    GoalCalories = blProgress.GoalCalories,
-                    CurrentProtein = blProgress.CurrentProtein,
-                    GoalProtein = blProgress.GoalProtein,
-                    CurrentCarbs = blProgress.CurrentCarbs,
-                    GoalCarbs = blProgress.GoalCarbs,
-                    CurrentFats = blProgress.CurrentFats,
-                    GoalFats = blProgress.GoalFats
-                };
-
-                // 3. Load entries
-                entries = (await entryManager.LoadAsync())
+                entries = apiClient.GetList<Entry>("Entry")
                     .Where(e => e.CustomerId == customer.Id)
                     .ToList();
+
+                Dictionary<Guid, Food> foods = ViewBag.Foods as Dictionary<Guid, Food>
+                    ?? new Dictionary<Guid, Food>();
+                List<Entry> entry = entries
+                    .Where(e => e.Date.Date == selectedDate)
+                    .ToList();
+
+                ViewBag.Progress = new CZ.CalZone.UI.ViewModels.CalorieProgress
+                {
+                    GoalCalories = customer.DailyCaloricIntake,
+                    CurrentCalories = entry.Sum(e => (foods.GetValueOrDefault(e.FoodId)?.Calories ?? 0) * e.Quantity),
+                    GoalProtein = (customer.DailyCaloricIntake * 0.30) / 4.0,
+                    CurrentProtein = entry.Sum(e => (foods.GetValueOrDefault(e.FoodId)?.Protein ?? 0) * e.Quantity),
+                    GoalCarbs = (customer.DailyCaloricIntake * 0.40) / 4.0,
+                    CurrentCarbs = entry.Sum(e => (foods.GetValueOrDefault(e.FoodId)?.Carbs ?? 0) * e.Quantity),
+                    GoalFats = (customer.DailyCaloricIntake * 0.30) / 9.0,
+                    CurrentFats = entry.Sum(e => (foods.GetValueOrDefault(e.FoodId)?.Fats ?? 0) * e.Quantity)
+                };
             }
 
             return View(entries);
         }
 
-        public async Task<ActionResult> Details()
+        [NonAction]
+        public override IActionResult Details(Guid id)
+        {
+            return base.Details(id);
+        }
+
+        public ActionResult Details()
         {
             ActionResult? auth = EnsureAuthenticated();
             if (auth != null) return auth;
 
-            User? user = GetLoggedInUser();
+            User? user = CurrentUser();
             if (user == null)
                 return RedirectToAction("Login", "User");
 
             ViewBag.Title = "Previous Days";
-            await LoadLookupsAsync(userId: user.Id);
 
-            Dictionary<Guid, Customer> customers = ViewBag.Customers as Dictionary<Guid, Customer>
-                ?? new Dictionary<Guid, Customer>();
+            List<Customer> customers =
+                apiClient.GetList<Customer>("Customer");
 
-            List<Entry> entries = (await entryManager.LoadAsync())
-                .Where(e => customers.ContainsKey(e.CustomerId) && e.Date.Date < DateTime.Today)
+            Customer? customer = customers
+                .FirstOrDefault(c => c.UserId == user.Id);
+
+            if (customer == null)
+                return View(new List<Entry>());
+
+            LoadLookups(customer.Id, userId: user.Id);
+
+            List<Entry> entries = apiClient.GetList<Entry>("Entry")
+                .Where(e => e.CustomerId == customer.Id &&
+                            e.Date.Date < DateTime.Today)
                 .OrderByDescending(e => e.Date)
                 .ToList();
 
             return View(entries);
         }
 
-        public async Task<ActionResult> Create()
+        public override IActionResult Create()
         {
             ActionResult? auth = EnsureAuthenticated();
             if (auth != null) return auth;
 
-            User? user = GetLoggedInUser();
+            User? user = CurrentUser();
             if (user == null)
                 return RedirectToAction("Login", "User");
 
-            List<Customer> customers = await customerManager.LoadAsync();
+            List<Customer> customers =
+                apiClient.GetList<Customer>("Customer");
 
             Customer? customer = customers
                 .FirstOrDefault(c => c.UserId == user.Id);
 
             ViewBag.Title = "Create an Entry";
-            await LoadLookupsAsync(
-                customer!.Id,
-                userId: user.Id);
-            return View(new Entry { Date = DateTime.Today, Quantity = 1, Meal = "Breakfast", CustomerId = customer.Id });
+
+            LoadLookups(customer?.Id, userId: user.Id);
+
+            return View(new Entry
+            {
+                Date = DateTime.Today,
+                Quantity = 1,
+                Meal = "Breakfast",
+                CustomerId = customer?.Id ?? Guid.Empty
+            });
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<ActionResult> Create(Entry entry)
+        public override IActionResult Create(Entry entry, bool rollback = false)
         {
             ActionResult? auth = EnsureAuthenticated();
             if (auth != null) return auth;
 
-            User? user = GetLoggedInUser();
+            User? user = CurrentUser();
             if (user == null)
                 return RedirectToAction("Login", "User");
 
-            List<Customer> customers = await customerManager.LoadAsync();
+            List<Customer> customers = apiClient.GetList<Customer>("Customer")
+                .Where(c => c.UserId == user.Id)
+                .ToList();
 
-            Customer? customer = customers
-                .FirstOrDefault(c => c.UserId == user.Id);
-
-            if (customer == null)
-                return NotFound("No customer profile found.");
-
-            // Force the entry to belong to the logged-in user.
-            entry.CustomerId = customer.Id;
+            if (!customers.Any(c => c.Id == entry.CustomerId))
+            {
+                ViewBag.Title = "Create an Entry";
+                ViewBag.Error = "Select one of your customers.";
+                LoadLookups(entry.CustomerId, entry.FoodId, user.Id);
+                return View(entry);
+            }
 
             if (!ModelState.IsValid)
             {
                 ViewBag.Title = "Create an Entry";
-
-                await LoadLookupsAsync(
-                    customer.Id,
-                    entry.FoodId,
-                    user.Id);
-
+                LoadLookups(entry.CustomerId, entry.FoodId, user.Id);
                 return View(entry);
             }
 
             try
             {
-                await entryManager.InsertAsync(entry);
+                var response = apiClient.Post<Entry>(entry, "Entry");
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    ViewBag.Error = "Unable to create entry.";
+                    LoadLookups(entry.CustomerId, entry.FoodId, user.Id);
+                    return View(entry);
+                }
+
                 return RedirectToAction(nameof(Index));
             }
             catch (Exception ex)
             {
-                ViewBag.Title = "Create an Entry";
-                ViewBag.Error = ex.InnerException?.Message ?? ex.Message;
-
-                await LoadLookupsAsync(
-                    customer.Id,
-                    entry.FoodId,
-                    user.Id);
-
+                ViewBag.Error = ex.Message;
+                LoadLookups(entry.CustomerId, entry.FoodId, user.Id);
                 return View(entry);
             }
         }
 
-        public async Task<ActionResult> Edit(Guid id)
+        public override IActionResult Edit(Guid id)
         {
             ActionResult? auth = EnsureAuthenticated();
             if (auth != null) return auth;
 
-            ViewBag.Title = "Edit an Entry";
-            tblEntry row = await entryManager.LoadByIdAsync(id);
-            if (row == null) return NotFound();
+            User? user = CurrentUser();
+            if (user == null)
+                return RedirectToAction("Login", "User");
 
-            Entry entry = entryManager.Map<tblEntry, Entry>(row);
-            await LoadLookupsAsync(entry.CustomerId, entry.FoodId);
+            Entry? entry = apiClient.GetItem<Entry>("Entry", id);
+
+            if (entry == null)
+                return NotFound();
+
+            List<Customer> customers =
+                apiClient.GetList<Customer>("Customer");
+
+            if (!customers.Any(c =>
+                c.Id == entry.CustomerId && c.UserId == user.Id))
+                return NotFound();
+
+            ViewBag.Title = "Edit an Entry";
+
+            LoadLookups(entry.CustomerId, entry.FoodId, user.Id);
+
             return View(entry);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<ActionResult> Edit(Guid id, Entry entry)
+        public override IActionResult Edit(Guid id, Entry entry, bool rollback = false)
         {
             ActionResult? auth = EnsureAuthenticated();
             if (auth != null) return auth;
 
+            User? user = CurrentUser();
+            if (user == null)
+                return RedirectToAction("Login", "User");
+
             try
             {
+                if (id == Guid.Empty)
+                    id = entry.Id;
+
                 entry.Id = id;
-                await entryManager.UpdateAsync(entry);
+
+                List<Customer> customers = apiClient.GetList<Customer>("Customer")
+                    .Where(c => c.UserId == user.Id)
+                    .ToList();
+
+                if (!customers.Any(c => c.Id == entry.CustomerId))
+                {
+                    ViewBag.Title = "Edit an Entry";
+                    ViewBag.Error = "Select one of your customers.";
+                    LoadLookups(entry.CustomerId, entry.FoodId, user.Id);
+                    return View(entry);
+                }
+
+                var response = apiClient.Put<Entry>(
+                    entry, "Entry", id);
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    ViewBag.Error = "Unable to update entry.";
+                    LoadLookups(entry.CustomerId, entry.FoodId, user.Id);
+                    return View(entry);
+                }
+
                 return RedirectToAction(nameof(Index));
             }
             catch (Exception ex)
             {
-                ViewBag.Title = "Edit an Entry";
                 ViewBag.Error = ex.Message;
-                await LoadLookupsAsync(entry.CustomerId, entry.FoodId);
+                LoadLookups(entry.CustomerId, entry.FoodId, user.Id);
                 return View(entry);
             }
         }
 
-        public async Task<ActionResult> Delete(Guid id)
+        public override IActionResult Delete(Guid id)
         {
             ActionResult? auth = EnsureAuthenticated();
             if (auth != null) return auth;
 
-            ViewBag.Title = "Delete an Entry";
-            tblEntry row = await entryManager.LoadByIdAsync(id);
-            if (row == null) return NotFound();
+            User? user = CurrentUser();
+            if (user == null)
+                return RedirectToAction("Login", "User");
 
-            await LoadLookupsAsync(row.CustomerId, row.FoodId);
-            return View(entryManager.Map<tblEntry, Entry>(row));
+            Entry? entry = apiClient.GetItem<Entry>("Entry", id);
+
+            if (entry == null)
+                return NotFound();
+
+            List<Customer> customers =
+                apiClient.GetList<Customer>("Customer");
+
+            if (!customers.Any(c =>
+                c.Id == entry.CustomerId && c.UserId == user.Id))
+                return NotFound();
+
+            ViewBag.Title = "Delete an Entry";
+
+            LoadLookups(entry.CustomerId, entry.FoodId, user.Id);
+
+            return View(entry);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<ActionResult> Delete(Guid id, Entry entry)
+        public override IActionResult Delete(Guid id, Entry entry, bool rollback = false)
         {
             ActionResult? auth = EnsureAuthenticated();
             if (auth != null) return auth;
 
+            User? user = CurrentUser();
+            if (user == null)
+                return RedirectToAction("Login", "User");
+
             try
             {
-                await entryManager.DeleteAsync(id);
+                if (id == Guid.Empty)
+                    id = entry.Id;
+
+                Entry? existing = apiClient.GetItem<Entry>("Entry", id);
+
+                if (existing == null)
+                    return NotFound();
+
+                List<Customer> customers =
+                    apiClient.GetList<Customer>("Customer");
+
+                if (!customers.Any(c =>
+                    c.Id == existing.CustomerId && c.UserId == user.Id))
+                    return NotFound();
+
+                var response = apiClient.Delete("Entry", id);
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    ViewBag.Error = "Unable to delete entry.";
+                    LoadLookups(existing.CustomerId, existing.FoodId, user.Id);
+                    return View(existing);
+                }
+
                 return RedirectToAction(nameof(Index));
             }
             catch (Exception ex)
             {
-                ViewBag.Title = "Delete an Entry";
                 ViewBag.Error = ex.Message;
-                await LoadLookupsAsync(entry.CustomerId, entry.FoodId);
+                LoadLookups(entry.CustomerId, entry.FoodId, user.Id);
                 return View(entry);
             }
         }

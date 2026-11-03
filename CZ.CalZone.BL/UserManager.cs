@@ -28,6 +28,7 @@
         {
             try
             {
+                user.Password = GetHash(user.Password);
                 tblUser row = Map<User, tblUser>(user);
                 return await base.InsertAsync(row,
                                               e => e.Username == user.Username,
@@ -55,6 +56,15 @@
             }
         }
 
+
+        public new async Task<User?> LoadByIdAsync(Guid id)
+        {
+            tblUser? row = await base.LoadByIdAsync(id);
+            if (row == null)
+                return null;
+
+            return Map<tblUser, User>(row);
+        }
 
         public async Task<List<User>> LoadAsync()
         {

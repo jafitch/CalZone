@@ -36,6 +36,15 @@
         }
 
 
+        public new async Task<Food?> LoadByIdAsync(Guid id)
+        {
+            tblFood? row = await base.LoadByIdAsync(id);
+            if (row == null)
+                return null;
+
+            return Map<tblFood, Food>(row);
+        }
+
         public async Task<List<Food>> LoadAsync()
         {
             try

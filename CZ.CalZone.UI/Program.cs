@@ -1,5 +1,7 @@
 using CZ.CalZone.BL;
 using CZ.CalZone.PL.Data;
+using CZ.CalZone.UI.Controllers;
+using FVTC.Utility;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -9,13 +11,19 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddLogging();
 
+builder.Services.AddHttpClient();
+builder.Services.AddTransient(_ => new ApiClient("https://localhost:7213/api/"));
+
 // Register database context and UserManager
 var connectionString = builder.Configuration.GetConnectionString("CalZoneConnection");
 builder.Services.AddDbContext<CalZoneEntities>(options =>
     options.UseSqlServer(connectionString)
            .UseLazyLoadingProxies());
 
-builder.Services.AddScoped<UserManager>();
+//builder.Services.AddScoped<UserManager>();
+//builder.Services.AddHttpClient<UserController>(client => {
+//    client.BaseAddress = new Uri("https://localhost:7213/api/");  // your API's URL
+//}); 
 
 builder.Services.AddSession(options =>
 {

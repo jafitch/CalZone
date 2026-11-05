@@ -52,6 +52,22 @@ namespace CZ.CalZone.BL
                 throw;
             }
         }
+
+        public new async Task<Entry?> LoadByIdAsync(Guid id)
+        {
+            try
+            {
+                tblEntry? row = await base.LoadByIdAsync(id);
+                if (row == null)
+                    return null;
+
+                return Map<tblEntry, Entry>(row);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
         public async Task<List<Entry>> GetDailyEntriesWithFoodAsync(Guid customerId, DateTime date)
         {
             // Uses your GenericManager LoadAsync to filter in SQL and JOIN the Food table

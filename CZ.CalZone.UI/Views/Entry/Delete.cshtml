@@ -28,7 +28,7 @@
         <dt>@Html.DisplayNameFor(model => model.Quantity)</dt>
         <dd>@Html.DisplayFor(model => model.Quantity)</dd>
     </dl>
-    <form asp-action="Delete">
+    <form asp-action="Delete" asp-route-id="@Model.Id">
         <input type="hidden" asp-for="Id" />
         <input type="submit" value="Delete" />
     </form>

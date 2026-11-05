@@ -42,13 +42,18 @@ namespace CZ.CalZone.BL.Models
                     // Return 0 or a default value instead of throwing
                     return 0;
                 }
-                if (genderLower== "male")
+
+                // Convert imperial units to metric (Mifflin-St Jeor requires kg and cm)
+                double weightKg = Weight / 2.20462;
+                double heightCm = Height * 2.54;
+
+                if (genderLower == "male")
                 {
-                    return (double)(10 * Weight + 6.25 * Height - 5 * GetAge() + 5);
+                    return (10 * weightKg + 6.25 * heightCm - 5 * GetAge() + 5);
                 }
                 else if (genderLower == "female")
                 {
-                    return (double)(10 * Weight + 6.25 * Height - 5 * GetAge() - 161);
+                    return (10 * weightKg + 6.25 * heightCm - 5 * GetAge() - 161);
                 }
                 else
                 {

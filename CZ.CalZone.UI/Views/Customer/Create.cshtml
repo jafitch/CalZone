@@ -60,9 +60,8 @@
         <div class="form-group">
             <label asp-for="ActivityLevel"></label>
             <select asp-for="ActivityLevel">
-                <option value="">-- Select --</option>
                 <option value="1">Sedentary (Office Job)</option>
-                <option value="2">Light Exercise (1-2 Days a Week) </option>
+                <option value="2" selected>Light Exercise (1-2 Days a Week) </option>
                 <option value="3">Moderate Exercise (3-5 Days a Week) </option>
                 <option value="4">Heavy Exercise (6-7 Days a Week) </option>
                 <option value="5">Athlete(2x Per Day)</option>
@@ -73,7 +72,7 @@
             <label asp-for="WeightGoal"></label>
             <select asp-for="WeightGoal">
                 <option value="0">Maintain Weight</option>
-                <option value="1">Lose Weight</option>
+                <option value="1" selected>Lose Weight</option>
                 <option value="2">Gain Weight</option>
             </select>
             <span asp-validation-for="WeightGoal" class="error"></span>

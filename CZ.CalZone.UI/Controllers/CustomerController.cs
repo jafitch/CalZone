@@ -1,199 +1,155 @@
-﻿using CZ.CalZone.PL.Data;
-using CZ.CalZone.PL.Entities;
-using CZ.CalZone.UI.Extensions;
-using CZ.CalZone.UI.Models;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
+﻿using CZ.CalZone.UI.Controllers;
+using FVTC.Utility;
 
-namespace CZ.CalZone.UI.Controllers
+public class CustomerController : GenericController<Customer>
 {
-    public class CustomerController : Controller
+    public CustomerController(ApiClient httpClient,
+                               ILogger<GenericController<Customer>> logger)
+                               : base(httpClient, logger)
+    { }
+
+    public override IActionResult Index()
     {
-        private readonly CustomerManager customerManager;
+        ActionResult? auth = EnsureAuthenticated();
+        if (auth != null) return auth;
 
-        private User? GetLoggedInUser()
+        User? user = CurrentUser();
+        if (user == null)
+            return RedirectToAction(nameof(UserController.Login), "User");
+
+        try
         {
-            return HttpContext?.Session.GetObject<User>("user");
-        }
-
-        public CustomerController(DbContextOptions<CalZoneEntities> options, ILogger<CustomerManager> logger)
-        {
-            customerManager = new CustomerManager(options, logger);
-        }
-
-        private ActionResult? EnsureAuthenticated()
-        {
-            if (!Authenticate.IsAuthenticated(HttpContext))
-            {
-                return RedirectToAction(nameof(UserController.Login), "User",
-                    new { returnUrl = $"{Request.Path}{Request.QueryString}" });
-            }
-
-            return null;
-        }
-
-        public async Task<IActionResult> Index()
-        {
-            ActionResult? auth = EnsureAuthenticated();
-            if (auth != null) return auth;
-
-            User? user = GetLoggedInUser();
-            if (user == null) return RedirectToAction(nameof(UserController.Login), "User");
-
             ViewBag.Title = "List of Customers";
-            
-            var customers = await customerManager.LoadAsync();
-            return View(customers.Where(c=> c.UserId == user.Id).ToList());
+            List<Customer> customers = apiClient.GetList<Customer>("Customer")
+                .Where(c => c.UserId == user.Id)
+                .ToList();
+            return View(customers);
         }
-
-        public async Task<ActionResult> Details(Guid id)
+        catch (Exception ex)
         {
-            ActionResult? auth = EnsureAuthenticated();
-            if (auth != null) return auth;
-
-            User? user = GetLoggedInUser();
-            if (user == null) return RedirectToAction(nameof(UserController.Login), "User");
-
-            tblCustomer row = await customerManager.LoadByIdAsync(id);
-            if (row == null || row.UserId != user.Id) return NotFound();
-
-            ViewBag.Title = "Customer Details";
-
-            return View(customerManager.Map<tblCustomer, Customer>(row));
+            ViewBag.Error = ex.Message;
+            return View(new List<Customer>());
         }
+    }
 
-        public async Task<ActionResult> Create()
+    public override IActionResult Details(Guid id)
+    {
+        Customer? customer = FindOwnCustomer(id);
+        if (customer == null)
+            return OwnCustomerMissing();
+
+        ViewBag.Title = "Details for Customer";
+        return View(customer);
+    }
+
+    public override IActionResult Edit(Guid id)
+    {
+        Customer? customer = FindOwnCustomer(id);
+        if (customer == null)
+            return OwnCustomerMissing();
+
+        ViewBag.Title = "Edit for Customer";
+        return View(customer);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public override IActionResult Edit(Guid id, Customer customer, bool rollback = false)
+    {
+        Customer? existing = FindOwnCustomer(id);
+        if (existing == null)
+            return OwnCustomerMissing();
+
+        User? user = CurrentUser();
+        customer.UserId = user!.Id;
+        try
         {
-            ActionResult? auth = EnsureAuthenticated();
-            if (auth != null) return auth;
-
-            User? user = GetLoggedInUser();
-            if (user == null)
-                return RedirectToAction("Login", "User");
-            
-            ViewBag.Title = "Create a Customer";
-
-            return View(new Customer
-            {
-                UserId = user.Id
-            });
+            var response = apiClient.Put<Customer>(customer, "Customer", id);
+            var result = response.Content.ReadAsStringAsync().Result;
+            return RedirectToAction("Index", "Entry");
         }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<ActionResult> Create(Customer customer)
+        catch (Exception ex)
         {
-            ActionResult? auth = EnsureAuthenticated();
-            if (auth != null) return auth;
-            User? user = GetLoggedInUser();
-            if (user == null)
-                return RedirectToAction("Login", "User");
-
-            try
-            {
-                customer.UserId = user.Id;
-
-                await customerManager.InsertAsync(customer);
-                return RedirectToAction("Index", "Entry");
-            }
-
-            catch (Exception ex)
-            {
-                ViewBag.Title = "Create a Customer";
-                ViewBag.Error = ex.Message;
-                return View(customer);
-            }
-        }
-
-        public async Task<ActionResult> Edit(Guid id)
-        {
-            ActionResult? auth = EnsureAuthenticated();
-            if (auth != null) return auth;
-
-            User? user = GetLoggedInUser();
-            if (user == null) return RedirectToAction(nameof(UserController.Login), "User");
-
-            tblCustomer row = await customerManager.LoadByIdAsync(id);
-
-            if (row == null || row.UserId != user.Id) return NotFound();
-
-            ViewBag.Title = "Edit a Customer";
-           
-
-            Customer customer = customerManager.Map<tblCustomer, Customer>(row);
+            ViewBag.Error = ex.Message;
             return View(customer);
         }
+    }
 
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<ActionResult> Edit(Guid id, Customer customer)
+    public override IActionResult Delete(Guid id)
+    {
+        Customer? customer = FindOwnCustomer(id);
+        if (customer == null)
+            return OwnCustomerMissing();
+
+        ViewBag.Title = "Delete for Customer";
+        return View(customer);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public override IActionResult Delete(Guid id, Customer customer, bool rollback = false)
+    {
+        if (FindOwnCustomer(id) == null)
+            return OwnCustomerMissing();
+
+        return base.Delete(id, customer, rollback);
+    }
+
+    public override IActionResult Create()
+    {
+        ActionResult? auth = EnsureAuthenticated();
+        if (auth != null) return auth;
+
+
+        return base.Create();
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public override IActionResult Create(Customer customer, bool rollback = false)
+    {
+        ActionResult? auth = EnsureAuthenticated();
+        if (auth != null) return auth;
+
+        User? user = CurrentUser();
+        if (user == null)
+            return RedirectToAction(nameof(UserController.Login), "User");
+
+        customer.UserId = user.Id;
+        
+        var baseResult = base.Create(customer, rollback);
+
+        
+        if (baseResult is RedirectToActionResult redirectResult && redirectResult.ActionName == nameof(Index))
         {
-            ActionResult? auth = EnsureAuthenticated();
-            if (auth != null) return auth;
-
-            User? user = GetLoggedInUser();
-            if (user == null) return RedirectToAction(nameof(UserController.Login), "User");
-
-            try
-            {
-                tblCustomer? existing = await customerManager.LoadByIdAsync(id);
-                if (existing == null || existing.UserId != user.Id) return NotFound();
-                customer.Id = id;
-                customer.UserId = user.Id;
-
-                await customerManager.UpdateAsync(customer);
-
-                return RedirectToAction("Index","Entry");
-            }
-            catch (Exception ex)
-            {
-                ViewBag.Title = "Edit a Customer";
-                ViewBag.Error = ex.Message;
-                return View(customer);
-            }
+            return RedirectToAction("Index", "Entry");
         }
 
-        public async Task<ActionResult> Delete(Guid id)
-        {
-            ActionResult? auth = EnsureAuthenticated();
-            if (auth != null) return auth;
+        return baseResult;
+    }
 
-            User? user = GetLoggedInUser();
-            if (user == null) return RedirectToAction(nameof(UserController.Login), "User");
+    private Customer? FindOwnCustomer(Guid id)
+    {
+        ActionResult? auth = EnsureAuthenticated();
+        if (auth != null)
+            return null;
 
-            tblCustomer row = await customerManager.LoadByIdAsync(id);
-            if (row == null || row.UserId != user.Id) return NotFound();
+        User? user = CurrentUser();
+        if (user == null)
+            return null;
 
-            ViewBag.Title = "Delete a Customer";
-            return View(customerManager.Map<tblCustomer, Customer>(row));
-        }
+        Customer customer = apiClient.GetItem<Customer>("Customer", id);
+        if (customer == null || customer.UserId != user.Id)
+            return null;
 
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<ActionResult> Delete(Guid id, Customer customer)
-        {
-            ActionResult? auth = EnsureAuthenticated();
-            if (auth != null) return auth;
+        return customer;
+    }
 
-            User? user = GetLoggedInUser();
-            if (user == null)
-                return RedirectToAction(nameof(UserController.Login), "User");
+    private IActionResult OwnCustomerMissing()
+    {
+        ActionResult? auth = EnsureAuthenticated();
+        if (auth != null) return auth;
 
-            try
-            {
-                tblCustomer? existing = await customerManager.LoadByIdAsync(id);
-
-                if (existing == null || existing.UserId != user.Id) return NotFound();
-                await customerManager.DeleteAsync(id);
-
-                return RedirectToAction(nameof(Index));
-            }
-            catch (Exception ex)
-            {
-                ViewBag.Title = "Delete a Customer";
-                ViewBag.Error = ex.Message;
-                return View(customer);
-            }
-        }
+        return NotFound();
     }
 }

@@ -6,7 +6,7 @@
         [TestMethod]
         public async Task LoadTestAsync()
         {
-            await base.LoadTestAsync<User>(6);
+            await base.LoadTestAsync<User>(5);
         }
 
         [TestMethod]

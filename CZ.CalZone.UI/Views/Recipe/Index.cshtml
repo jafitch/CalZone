@@ -1,0 +1,51 @@
+﻿@model IEnumerable<CZ.CalZone.BL.Models.Recipe>
+
+@{
+    ViewData["Title"] = ViewBag.Title ?? "Recipe";
+}
+
+<section class="crud">
+    <h2>@ViewBag.Title</h2>
+    <p>
+        <a asp-action="Create">Create New</a>
+    </p>
+    <table>
+        <thead>
+            <tr>
+                <th>@Html.DisplayNameFor(model => model.User.Username)</th>
+                <th>@Html.DisplayNameFor(model => model.Title)</th>
+                <th>@Html.DisplayNameFor(model => model.Description)</th>
+                <th>@Html.DisplayNameFor(model => model.Url)</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@Html.DisplayFor(modelItem => item.User.Username)</td>
+                    <td>@Html.DisplayFor(modelItem => item.Title)</td>
+                    <td>@Html.DisplayFor(modelItem => item.Description)</td>
+                    <td>
+                        @if (!string.IsNullOrWhiteSpace(item.Url))
+                        {
+                            var href = item.Url.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+                                       item.Url.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
+                                ? item.Url
+                                : $"https://{item.Url}";
+
+                            <a href="@href" target="_blank" rel="noopener noreferrer">
+                                @Html.DisplayFor(modelItem => item.Url)
+                            </a>
+                        }
+                    </td>
+                    <td>
+                        <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
+                        <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
+                        <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</section>

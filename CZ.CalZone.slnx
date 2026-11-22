@@ -1,4 +1,5 @@
 <Solution>
+  <Project Path="CZ.CalZone.API.Test/CZ.CalZone.API.Test.csproj" Id="e435fc34-26f2-48f0-a21f-e6212d2aa681" />
   <Project Path="CZ.CalZone.API/CZ.CalZone.API.csproj" />
   <Project Path="CZ.CalZone.BL.Models.Test/CZ.CalZone.BL.Models.Test.csproj" />
   <Project Path="CZ.CalZone.BL.Models/CZ.CalZone.BL.Models.csproj" />

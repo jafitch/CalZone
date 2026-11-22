@@ -73,35 +73,43 @@
 
                     <a asp-controller="User" asp-action="Logout">Log out</a>
                 </div>
-                @if (Context.Session.GetString("username") == "admin")
-                    {
+                
                         <ul class="nav__pages">
                             <li>
-                                <a asp-controller="Entry" asp-action="Index"
-                                class="@(currentController == "Entry" ? "is-active" : "")">
-                                    Food Entry
+                                <a asp-controller="Recipe" asp-action="Index"
+                                class="@(currentController == "Recipe" ? "is-active" : "")">
+                                    Recipes
                                 </a>
                             </li>
-                            <li>
-                                <a asp-controller="Customer" asp-action="Index"
-                                class="@(currentController == "Customer" ? "is-active" : "")">
-                                    Customer
-                                </a>
-                            </li>
-                            <li>
-                                <a asp-controller="Food" asp-action="Index"
-                                class="@(currentController == "Food" ? "is-active" : "")">
-                                    Food
-                                </a>
-                            </li>
-                            <li>
-                                <a asp-controller="User" asp-action="Index"
-                                class="@(currentController == "User" ? "is-active" : "")">
-                                    Users
-                                </a>
-                            </li>
-                        </ul>
-                    }
+                            @if (Context.Session.GetString("username") == "admin")
+                            {
+                                <li>
+                                    <a asp-controller="Entry" asp-action="Index"
+                                    class="@(currentController == "Entry" ? "is-active" : "")">
+                                        Food Entry
+                                    </a>
+                                </li>
+                                <li>
+                                    <a asp-controller="Customer" asp-action="Index"
+                                    class="@(currentController == "Customer" ? "is-active" : "")">
+                                        Customer
+                                    </a>
+                                </li>
+                                <li>
+                                    <a asp-controller="Food" asp-action="Index"
+                                    class="@(currentController == "Food" ? "is-active" : "")">
+                                        Food
+                                    </a>
+                                </li>
+                                <li>
+                                    <a asp-controller="User" asp-action="Index"
+                                    class="@(currentController == "User" ? "is-active" : "")">
+                                        Users
+                                    </a>
+                                </li>
+                            }
+                    </ul>
+                    
                 }
             else
             {

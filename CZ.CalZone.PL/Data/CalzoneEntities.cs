@@ -15,11 +15,13 @@ namespace CZ.CalZone.PL.Data
         Guid[] customerId = new Guid[5];
         Guid[] foodId = new Guid[5];
         Guid[] entryId = new Guid[8];
+        Guid[] recipeId = new Guid[5];
 
         public virtual DbSet<tblUser> tblUsers { get; set; }
         public virtual DbSet<tblCustomer> tblCustomers { get; set; }
         public virtual DbSet<tblFood> tblFoods { get; set; }
         public virtual DbSet<tblEntry> tblEntries { get; set; }
+        public virtual DbSet<tblRecipe> tblRecipes { get; set; }
 
         public CalZoneEntities(DbContextOptions<CalZoneEntities> options) : base(options)
         {
@@ -38,6 +40,7 @@ namespace CZ.CalZone.PL.Data
             CreateCustomers(modelBuilder);
             CreateFoods(modelBuilder);
             CreateEntries(modelBuilder);
+            createRecipes(modelBuilder);
         }
 
         private void CreateUsers(ModelBuilder modelBuilder)
@@ -117,6 +120,7 @@ namespace CZ.CalZone.PL.Data
                     .HasForeignKey(e => e.UserId)
                     .OnDelete(DeleteBehavior.Cascade)
                     .HasConstraintName("FK_tblCustomer_tblUser_UserId");
+                
             });
 
             modelBuilder.Entity<tblCustomer>().HasData(new tblCustomer
@@ -373,7 +377,65 @@ namespace CZ.CalZone.PL.Data
                 }
             );
         }
-
+        private void createRecipes(ModelBuilder modelBuilder)
+        {
+            for (int i = 0; i < recipeId.Length; i++)
+                recipeId[i] = Guid.NewGuid();
+            modelBuilder.Entity<tblRecipe>(entity =>
+            {
+                entity.HasKey(e => e.Id).HasName("PK_tblRecipe_Id");
+                entity.Property(e => e.Title).IsRequired().HasMaxLength(255);
+                entity.Property(e => e.Description).IsRequired().HasMaxLength(1000);
+                entity.Property(e => e.Url).IsRequired().HasMaxLength(255);
+                entity.HasOne(e => e.User)
+                    .WithMany(e => e.Recipes)
+                    .HasForeignKey(e => e.UserId)
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .HasConstraintName("FK_tblRecipe_tblUser_UserId");
+            });
+            modelBuilder.Entity<tblRecipe>().HasData(
+                new tblRecipe
+                {
+                    Id = recipeId[0],
+                    Title = "Spaghetti",
+                    Description = "A classic Italian pasta dish with rich meat sauce.",
+                    Url = "https://www.inspiredtaste.net/38940/spaghetti-with-meat-sauce-recipe/",
+                    UserId = userId[0]
+                },
+                new tblRecipe
+                {
+                    Id = recipeId[1],
+                    Title = "Low Calorie Dinners",
+                    Description = "21 dinner ideas for 500 calories or less.",
+                    Url = "https://www.eatingwell.com/gallery/7826527/500-calorie-beef-dinner-recipes/",
+                    UserId = userId[1]
+                },
+                new tblRecipe
+                {
+                    Id = recipeId[2],
+                    Title = "Skinny Sesame Chicken",
+                    Description = "All the flavor of a classic sesame chicken without the guilt.",
+                    Url = "https://cookingmadehealthy.com/skinny-sesame-chicken/",
+                    UserId = userId[2]
+                },
+                new tblRecipe
+                {
+                    Id = recipeId[3],
+                    Title = "Low Cal Cheesecake",
+                    Description = "A rich cheesecake for that late night craving",
+                    Url = "https://thebigmansworld.com/healthy-cheesecake/",
+                    UserId = userId[3]
+                },
+                new tblRecipe
+                {
+                    Id = recipeId[4],
+                    Title = "Other",
+                    Description = "Other Recipe Description",
+                    Url = "https://www.example.com/other-recipe",
+                    UserId = userId[4]
+                }
+            );
+        }
         private static string GetHash(string Password)
         {
             using (var sha256 = System.Security.Cryptography.SHA256.Create())

@@ -1,0 +1,47 @@
+﻿@model CZ.CalZone.BL.Models.Recipe
+
+@{
+    ViewData["Title"] = ViewBag.Title ?? "Edit Recipe";
+}
+
+<section class="crud">
+    <h2>@ViewBag.Title</h2>
+    @if (ViewBag.Error != null)
+    {
+        <p class="error">@ViewBag.Error</p>
+    }
+    <form asp-action="Edit">
+        <div asp-validation-summary="ModelOnly" class="error"></div>
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="UserId" />
+        
+        <div class="form-group">
+            <label asp-for="Title"></label>
+            <input asp-for="Title" />
+            <span asp-validation-for="Title" class="error"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="Description"></label>
+            <input asp-for="Description" />
+            <span asp-validation-for="Description" class="error"></span>
+        </div>
+        <div class="form-group">
+            <label asp-for="Url"></label>
+            <input asp-for="Url" />
+            <span asp-validation-for="Url" class="error"></span>
+        </div>
+        </div>
+        <div class="form-group">
+            <input type="submit" value="Save" />
+        </div>
+    </form>
+    <p>
+        <a asp-action="Index">Back to List</a>
+    </p>
+</section>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

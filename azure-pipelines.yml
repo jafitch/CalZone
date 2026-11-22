@@ -1,0 +1,65 @@
+# Starter pipeline
+# Start with a minimal pipeline that you can customize to build and deploy your code.
+# Add steps that build, run tests, deploy, and more:
+# https://aka.ms/yaml
+
+trigger:
+- master
+
+pool:
+  vmImage: 'windows-latest'
+
+variables:
+  solution: '**/*.sln'
+  buildPlatform: 'Any CPU'
+  buildConfiguration: 'Release'
+
+steps:
+- task: NuGetToolInstaller@1
+
+- task: NuGetCommand@2
+  inputs:
+    restoreSolution: '$(solution)'
+
+- task: DotNetCoreCLI@2
+  displayName: Build Console App
+  inputs:
+    command: build
+    projects: 'CZ.CalZone.UIConsole/CZ.CalZone.UIConsole.csproj'
+    arguments: '--configuration Debug' 
+
+- task: DotNetCoreCLI@2
+  displayName: Build API Project
+  inputs:
+    command: build
+    projects: 'CZ.CalZone.API/CZ.CalZone.API.csproj'
+    arguments: '--configuration Debug'
+
+- task: DotNetCoreCLI@2
+  displayName: Test PL
+  inputs:
+    command: test
+    projects: 'CZ.CalZone.PL.Test/CZ.CalZone.PL.Test.csproj'
+    arguments: '--configuration Debug' 
+
+- task: DotNetCoreCLI@2
+  displayName: Test BL
+  inputs:
+    command: test
+    projects: 'CZ.CalZone.BL.Test/CZ.CalZone.BL.Test.csproj'
+    arguments: '--configuration $(BuildConfiguration) --collect "XPlat Code coverage" -- RunConfiguration.DisableAppDomain=true' 
+
+- task: ArchiveFiles@2
+  inputs:
+    rootFolderOrFile: 'CZ.CalZone.UIConsole\bin\Debug\net10.0'
+    includeRootFolder: false
+    archiveType: 'zip'
+    archiveFile: '$(Build.ArtifactStagingDirectory)/$(Build.BuildId)/CZ.CalZone.UIConsole.zip'
+    replaceExistingArchive: true   
+
+- task: PublishBuildArtifacts@1
+  inputs:
+    PathtoPublish: '$(Build.ArtifactStagingDirectory)'
+    ArtifactName: 'drop'
+    publishLocation: 'Container' 
+

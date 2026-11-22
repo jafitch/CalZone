@@ -60,6 +60,7 @@
 
         <nav>
 
+           
             @if (Authenticate.IsAuthenticated(Context))
             {
                 <div class="nav__utilities">
@@ -98,6 +99,7 @@
                     </li>
                 </ul>
             }
+
             else
             {
                 <div class="nav__account">

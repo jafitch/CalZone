@@ -77,6 +77,12 @@
                     {
                         <ul class="nav__pages">
                             <li>
+                                <a asp-controller="Admin" asp-action="Index"
+                                class="@(currentController == "Admin" ? "is-active" : "")">
+                                    Dashboard
+                                </a>
+                            </li>
+                            <li>
                                 <a asp-controller="Entry" asp-action="Index"
                                 class="@(currentController == "Entry" ? "is-active" : "")">
                                     Food Entry

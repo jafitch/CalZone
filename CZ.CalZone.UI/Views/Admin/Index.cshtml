@@ -1,0 +1,139 @@
+﻿@model CZ.CalZone.UI.ViewModels.AdminDashboard
+
+@{
+    ViewData["Title"] = "Admin";
+    ViewData["BodyClass"] = "dashboard-page";
+    ViewData["HideFooter"] = true;
+}
+
+<section class="dashboard">
+    <div class="admin">
+        <div class="admin__heading">
+            <h2>Kitchen overview</h2>
+            <p>@DateTime.Today.ToString("dddd, MMMM d, yyyy")</p>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.Error))
+        {
+            <p class="admin__error">@Model.Error</p>
+        }
+
+        <div class="admin__stats">
+            <div class="admin__stat">
+                <span class="admin__stat-count">@Model.UserCount</span>
+                <span class="admin__stat-label">Users</span>
+            </div>
+            <div class="admin__stat">
+                <span class="admin__stat-count">@Model.CustomerCount</span>
+                <span class="admin__stat-label">Customers</span>
+            </div>
+            <a class="admin__stat" asp-controller="Food" asp-action="Index">
+                <span class="admin__stat-count">@Model.FoodCount</span>
+                <span class="admin__stat-label">Foods</span>
+            </a>
+            <div class="admin__stat">
+                <span class="admin__stat-count">@Model.EntryCount</span>
+                <span class="admin__stat-label">Entries</span>
+            </div>
+        </div>
+
+        <div class="admin__panels">
+            <section class="admin__today" aria-labelledby="admin-today">
+                <h2 id="admin-today">Today</h2>
+                <div class="admin__metric">
+                    <span>Entries logged</span>
+                    <strong>@Model.EntriesToday</strong>
+                </div>
+                <div class="admin__metric">
+                    <span>Calories logged</span>
+                    <strong>@Model.CaloriesToday.ToString("N0")</strong>
+                </div>
+                <div class="admin__metric">
+                    <span>Customers who logged</span>
+                    <strong>@Model.CustomersActiveToday / @Model.CustomerCount</strong>
+                </div>
+            </section>
+
+            <section class="admin__log" aria-labelledby="admin-recent">
+                <div class="admin__log-heading">
+                    <h2 id="admin-recent">Calzone</h2>
+                    <p>Latest entries</p>
+                </div>
+
+                @if (Model.RecentEntries.Count == 0)
+                {
+                    <p class="admin__empty">No food entries yet.</p>
+                }
+                else
+                {
+                    <div class="admin__log-entries">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th scope="col">Customer / Food</th>
+                                <th scope="col">Meal</th>
+                                <th scope="col">Cal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.RecentEntries)
+                            {
+                                <tr>
+                                    <td>
+                                        <span class="admin__entry-customer">@item.CustomerName</span>
+                                        <span class="admin__entry-food">@item.FoodName</span>
+                                        <small>@item.Date.ToString("MMM d") · Qty @item.Quantity</small>
+                                    </td>
+                                    <td>@item.Meal</td>
+                                    <td>@item.Calories.ToString("0")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                    </div>
+                }
+            </section>
+        </div>
+
+        <section class="admin__roster" aria-labelledby="admin-customers">
+            <h2 id="admin-customers">Customers</h2>
+
+            @if (Model.Customers.Count == 0)
+            {
+                <p class="admin__empty">No customers yet.</p>
+            }
+            else
+            {
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Name</th>
+                            <th scope="col">Email</th>
+                            <th scope="col">Daily goal</th>
+                            <th scope="col">Entries today</th>
+                            <th scope="col"><span class="admin__sr">Actions</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var customer in Model.Customers)
+                        {
+                            <tr>
+                                <td>@customer.Name</td>
+                                <td>@customer.Email</td>
+                                <td>@(customer.DailyGoal.HasValue ? customer.DailyGoal.Value.ToString("N0") : "—")</td>
+                                <td>@customer.EntriesToday</td>
+                                <td>
+                                    <form asp-action="DeleteCustomer" method="post" class="admin__delete"
+                                          onsubmit="return confirm('Delete @customer.Name? Their food entries will be removed too.');">
+                                        <input type="hidden" name="id" value="@customer.Id" />
+                                        <button type="submit">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </section>
+    </div>
+</section>

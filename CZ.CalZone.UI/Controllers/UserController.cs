@@ -204,6 +204,9 @@ namespace CZ.CalZone.UI.Controllers
                     return Redirect(returnUrl);
                 }
 
+                if (string.Equals(apiClient.loggedInUser.Username, "admin", StringComparison.OrdinalIgnoreCase))
+                    return RedirectToAction(nameof(AdminController.Index), "Admin");
+
                 return RedirectToAction(nameof(Index), "Entry");
             }
             catch (Exception)

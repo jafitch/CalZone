@@ -59,13 +59,17 @@
         </h1>
 
         <nav>
+
+           
             @if (Authenticate.IsAuthenticated(Context))
             {
                 <div class="nav__utilities">
                     <span id="user-greeting">
                         <span id="time-greeting">Welcome</span>,&nbsp;
                         <span class="utility-username">
-                            <a asp-controller="Customer" asp-action="Edit" asp-route-id="@Context.Session.GetString("customerid")">
+                            <a asp-controller="Customer"
+                               asp-action="Edit"
+                               asp-route-id="@Context.Session.GetString("customerid")">
                                 @Context.Session.GetString("username")
                             </a>
                         </span>
@@ -73,44 +77,29 @@
 
                     <a asp-controller="User" asp-action="Logout">Log out</a>
                 </div>
-                
-                        <ul class="nav__pages">
-                            <li>
-                                <a asp-controller="Recipe" asp-action="Index"
-                                class="@(currentController == "Recipe" ? "is-active" : "")">
-                                    Recipes
-                                </a>
-                            <li>
-                                <a asp-controller="Entry" asp-action="Index"
-                                   class="@(currentController == "Entry" ? "is-active" : "")">
-                                    Food Entry
-                                </a>
-                            </li>
-                            </li>
-                            @if (Context.Session.GetString("username") == "admin")
-                            {
-                                <li>
-                                    <a asp-controller="Customer" asp-action="Index"
-                                    class="@(currentController == "Customer" ? "is-active" : "")">
-                                        Customer
-                                    </a>
-                                </li>
-                                <li>
-                                    <a asp-controller="Food" asp-action="Index"
-                                    class="@(currentController == "Food" ? "is-active" : "")">
-                                        Food
-                                    </a>
-                                </li>
-                                <li>
-                                    <a asp-controller="User" asp-action="Index"
-                                    class="@(currentController == "User" ? "is-active" : "")">
-                                        Users
-                                    </a>
-                                </li>
-                            }
-                    </ul>
-                    
-                }
+
+                <ul class="nav__pages">
+                    @if (Context.Session.GetString("username") == "admin")
+                    {
+                        <li>
+                            <a asp-controller="Admin"
+                               asp-action="Index"
+                               class="@(currentController == "Admin" ? "is-active" : "")">
+                                Dashboard
+                            </a>
+                        </li>
+                    }
+
+                    <li>
+                        <a asp-controller="Recipe"
+                           asp-action="Index"
+                           class="@(currentController == "Recipe" ? "is-active" : "")">
+                            Recipes
+                        </a>
+                    </li>
+                </ul>
+            }
+
             else
             {
                 <div class="nav__account">
@@ -120,6 +109,7 @@
                        asp-action="Register">Create account</a>
                 </div>
             }
+
         </nav>
     </header>
     @* <div class="container"> *@

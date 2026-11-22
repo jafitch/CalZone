@@ -80,15 +80,15 @@
                                 class="@(currentController == "Recipe" ? "is-active" : "")">
                                     Recipes
                                 </a>
+                            <li>
+                                <a asp-controller="Entry" asp-action="Index"
+                                   class="@(currentController == "Entry" ? "is-active" : "")">
+                                    Food Entry
+                                </a>
+                            </li>
                             </li>
                             @if (Context.Session.GetString("username") == "admin")
                             {
-                                <li>
-                                    <a asp-controller="Entry" asp-action="Index"
-                                    class="@(currentController == "Entry" ? "is-active" : "")">
-                                        Food Entry
-                                    </a>
-                                </li>
                                 <li>
                                     <a asp-controller="Customer" asp-action="Index"
                                     class="@(currentController == "Customer" ? "is-active" : "")">

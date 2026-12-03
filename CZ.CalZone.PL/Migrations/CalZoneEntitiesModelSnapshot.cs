@@ -85,7 +85,7 @@ namespace CZ.CalZone.PL.Migrations
                     b.HasData(
                         new
                         {
-                            Id = new Guid("f0c6b95b-b3eb-4247-85ea-39d154b1de12"),
+                            Id = new Guid("c4f215e6-0f01-4ac4-ae43-8499733aeae1"),
                             ActivityLevel = 2,
                             Birthdate = new DateTime(1990, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "admin@admin.com",
@@ -94,13 +94,13 @@ namespace CZ.CalZone.PL.Migrations
                             Height = 70,
                             LastName = "admin",
                             Phone = "9209999999",
-                            UserId = new Guid("45c8821b-f5e4-424e-8e2b-948d0789a302"),
+                            UserId = new Guid("73b437f7-b46c-4847-bc0c-4f7764829a44"),
                             Weight = 180,
                             WeightGoal = 0
                         },
                         new
                         {
-                            Id = new Guid("0854e25a-b98c-4234-9952-a721e143fc13"),
+                            Id = new Guid("aacc04a7-33c8-4909-a568-a22d74425a3b"),
                             ActivityLevel = 2,
                             Birthdate = new DateTime(1995, 3, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "steve.marin@example.com",
@@ -109,13 +109,13 @@ namespace CZ.CalZone.PL.Migrations
                             Height = 75,
                             LastName = "Marin",
                             Phone = "9205879797",
-                            UserId = new Guid("bfcd5613-0fea-4aae-bf83-32cdff2c3ff8"),
+                            UserId = new Guid("ff9f6c56-21e1-44d4-b74b-5c32311a1fd5"),
                             Weight = 213,
                             WeightGoal = 1
                         },
                         new
                         {
-                            Id = new Guid("088027a7-fbf5-4782-a11a-fa2aa968716c"),
+                            Id = new Guid("4c19bace-6586-4282-9863-80823adf7b1d"),
                             ActivityLevel = 2,
                             Birthdate = new DateTime(2000, 7, 21, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "jordan.fredericks@example.com",
@@ -124,13 +124,13 @@ namespace CZ.CalZone.PL.Migrations
                             Height = 69,
                             LastName = "Fredericks",
                             Phone = "9201234567",
-                            UserId = new Guid("438e2e6f-ec1b-4aab-a033-a4179ce2f562"),
+                            UserId = new Guid("19d16af5-5627-4368-ae1c-f74cef38a5e1"),
                             Weight = 224,
                             WeightGoal = 1
                         },
                         new
                         {
-                            Id = new Guid("8d0b54f2-6493-4c2a-a928-4dcc83e78db6"),
+                            Id = new Guid("9116b86b-e503-4306-8d4d-6f9c510e0a42"),
                             ActivityLevel = 2,
                             Birthdate = new DateTime(1990, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "other.other@example.com",
@@ -139,7 +139,7 @@ namespace CZ.CalZone.PL.Migrations
                             Height = 70,
                             LastName = "Other",
                             Phone = "9209876543",
-                            UserId = new Guid("892c796c-5ef9-4c5c-975b-674fb338375b"),
+                            UserId = new Guid("fab2fa13-8ca3-45c6-8936-a597d6a03004"),
                             Weight = 180,
                             WeightGoal = 0
                         });
@@ -180,73 +180,73 @@ namespace CZ.CalZone.PL.Migrations
                     b.HasData(
                         new
                         {
-                            Id = new Guid("91efc791-9a9b-4a5e-bbd9-e1d2352ffe09"),
-                            CustomerId = new Guid("f0c6b95b-b3eb-4247-85ea-39d154b1de12"),
+                            Id = new Guid("0d74b333-61e9-4269-861b-b8568990b52b"),
+                            CustomerId = new Guid("c4f215e6-0f01-4ac4-ae43-8499733aeae1"),
                             Date = new DateTime(2026, 9, 13, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            FoodId = new Guid("bf15f9ae-936b-4c32-a746-27996ced6a54"),
+                            FoodId = new Guid("e55aa4e9-7fba-4e5a-841b-9d8ce9b619f2"),
                             Meal = "Breakfast",
                             Quantity = 2
                         },
                         new
                         {
-                            Id = new Guid("9f70a5d2-9251-41bc-8c0b-bb45172650f9"),
-                            CustomerId = new Guid("f0c6b95b-b3eb-4247-85ea-39d154b1de12"),
+                            Id = new Guid("1c82f388-c991-400f-854a-104a8b1c96f1"),
+                            CustomerId = new Guid("c4f215e6-0f01-4ac4-ae43-8499733aeae1"),
                             Date = new DateTime(2026, 9, 13, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            FoodId = new Guid("b705c595-892d-45a7-9a41-9eb5635a3784"),
+                            FoodId = new Guid("cc1d34e4-d1fb-42db-9ac9-9d11134cbbf6"),
                             Meal = "Snack",
                             Quantity = 1
                         },
                         new
                         {
-                            Id = new Guid("045b20fc-4a3f-462c-9a47-6b81418ccf53"),
-                            CustomerId = new Guid("0854e25a-b98c-4234-9952-a721e143fc13"),
+                            Id = new Guid("7fec9cdd-90d8-481b-95d5-2964f4d7c1e4"),
+                            CustomerId = new Guid("aacc04a7-33c8-4909-a568-a22d74425a3b"),
                             Date = new DateTime(2026, 9, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            FoodId = new Guid("dd15a678-a684-48a1-a2d8-aa5eed0faaee"),
+                            FoodId = new Guid("975135ec-ce80-467d-98a8-a21bbac09def"),
                             Meal = "Breakfast",
                             Quantity = 3
                         },
                         new
                         {
-                            Id = new Guid("68fa3ebc-ba61-4834-98ea-2c060a37ba23"),
-                            CustomerId = new Guid("0854e25a-b98c-4234-9952-a721e143fc13"),
+                            Id = new Guid("c5dbca59-5cf8-4fc5-bdd6-5275824607a0"),
+                            CustomerId = new Guid("aacc04a7-33c8-4909-a568-a22d74425a3b"),
                             Date = new DateTime(2026, 9, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            FoodId = new Guid("98d75675-3d33-4928-9a7e-c51532860b6b"),
+                            FoodId = new Guid("c8a2792a-1f0e-4388-ba78-082e8f95d07b"),
                             Meal = "Lunch",
                             Quantity = 1
                         },
                         new
                         {
-                            Id = new Guid("455300e5-70fc-41bd-8ecd-4aef6dacc286"),
-                            CustomerId = new Guid("088027a7-fbf5-4782-a11a-fa2aa968716c"),
+                            Id = new Guid("23178bea-353d-49ce-8c23-80edcf70f9c6"),
+                            CustomerId = new Guid("4c19bace-6586-4282-9863-80823adf7b1d"),
                             Date = new DateTime(2026, 9, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            FoodId = new Guid("bf15f9ae-936b-4c32-a746-27996ced6a54"),
+                            FoodId = new Guid("e55aa4e9-7fba-4e5a-841b-9d8ce9b619f2"),
                             Meal = "Breakfast",
                             Quantity = 1
                         },
                         new
                         {
-                            Id = new Guid("84df0459-b410-40da-b531-a9ad4e58ba90"),
-                            CustomerId = new Guid("088027a7-fbf5-4782-a11a-fa2aa968716c"),
+                            Id = new Guid("88cb1069-366e-464e-9aef-16a92f28ad72"),
+                            CustomerId = new Guid("4c19bace-6586-4282-9863-80823adf7b1d"),
                             Date = new DateTime(2026, 9, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            FoodId = new Guid("b705c595-892d-45a7-9a41-9eb5635a3784"),
+                            FoodId = new Guid("cc1d34e4-d1fb-42db-9ac9-9d11134cbbf6"),
                             Meal = "Lunch",
                             Quantity = 2
                         },
                         new
                         {
-                            Id = new Guid("4ccc3ae7-f8d1-4a13-8140-a9406f110365"),
-                            CustomerId = new Guid("f0c6b95b-b3eb-4247-85ea-39d154b1de12"),
+                            Id = new Guid("132203c5-4d9e-43e4-a3f7-6c20b4c26d43"),
+                            CustomerId = new Guid("c4f215e6-0f01-4ac4-ae43-8499733aeae1"),
                             Date = new DateTime(2026, 9, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            FoodId = new Guid("dd15a678-a684-48a1-a2d8-aa5eed0faaee"),
+                            FoodId = new Guid("975135ec-ce80-467d-98a8-a21bbac09def"),
                             Meal = "Dinner",
                             Quantity = 1
                         },
                         new
                         {
-                            Id = new Guid("a1686b7a-3dc7-428d-8168-1f1fd0613797"),
-                            CustomerId = new Guid("0854e25a-b98c-4234-9952-a721e143fc13"),
+                            Id = new Guid("d7eba67c-c27e-4fd2-b66d-c66ab4656206"),
+                            CustomerId = new Guid("aacc04a7-33c8-4909-a568-a22d74425a3b"),
                             Date = new DateTime(2026, 9, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            FoodId = new Guid("98d75675-3d33-4928-9a7e-c51532860b6b"),
+                            FoodId = new Guid("c8a2792a-1f0e-4388-ba78-082e8f95d07b"),
                             Meal = "Other",
                             Quantity = 2
                         });
@@ -289,7 +289,7 @@ namespace CZ.CalZone.PL.Migrations
                     b.HasData(
                         new
                         {
-                            Id = new Guid("bf15f9ae-936b-4c32-a746-27996ced6a54"),
+                            Id = new Guid("e55aa4e9-7fba-4e5a-841b-9d8ce9b619f2"),
                             Calories = 280.0,
                             Carbs = 41.0,
                             Description = "Frozen Waffles",
@@ -299,7 +299,7 @@ namespace CZ.CalZone.PL.Migrations
                         },
                         new
                         {
-                            Id = new Guid("b705c595-892d-45a7-9a41-9eb5635a3784"),
+                            Id = new Guid("cc1d34e4-d1fb-42db-9ac9-9d11134cbbf6"),
                             Calories = 140.0,
                             Carbs = 8.0,
                             Description = "Greek Yogurt",
@@ -309,7 +309,7 @@ namespace CZ.CalZone.PL.Migrations
                         },
                         new
                         {
-                            Id = new Guid("dd15a678-a684-48a1-a2d8-aa5eed0faaee"),
+                            Id = new Guid("975135ec-ce80-467d-98a8-a21bbac09def"),
                             Calories = 110.0,
                             Carbs = 23.0,
                             Description = "Honey Nut Cheerios",
@@ -319,7 +319,7 @@ namespace CZ.CalZone.PL.Migrations
                         },
                         new
                         {
-                            Id = new Guid("98d75675-3d33-4928-9a7e-c51532860b6b"),
+                            Id = new Guid("c8a2792a-1f0e-4388-ba78-082e8f95d07b"),
                             Calories = 280.0,
                             Carbs = 2.0,
                             Description = "Beef Hot Dogs",
@@ -329,7 +329,7 @@ namespace CZ.CalZone.PL.Migrations
                         },
                         new
                         {
-                            Id = new Guid("198667f4-d27f-4aa7-977d-9ea5f91bf73a"),
+                            Id = new Guid("3fb9ffff-0691-4459-bf20-3a3c7254de33"),
                             Calories = 100.0,
                             Carbs = 15.0,
                             Description = "Other Food",
@@ -344,6 +344,9 @@ namespace CZ.CalZone.PL.Migrations
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Category")
+                        .HasColumnType("int");
 
                     b.Property<string>("Description")
                         .IsRequired()
@@ -373,43 +376,48 @@ namespace CZ.CalZone.PL.Migrations
                     b.HasData(
                         new
                         {
-                            Id = new Guid("dec5127c-6be9-4206-90bc-e65b2a5ef41d"),
+                            Id = new Guid("6ea1fe25-8141-4eec-9b52-c398f019a01c"),
+                            Category = 3,
                             Description = "A classic Italian pasta dish with rich meat sauce.",
                             Title = "Spaghetti",
                             Url = "https://www.inspiredtaste.net/38940/spaghetti-with-meat-sauce-recipe/",
-                            UserId = new Guid("45c8821b-f5e4-424e-8e2b-948d0789a302")
+                            UserId = new Guid("73b437f7-b46c-4847-bc0c-4f7764829a44")
                         },
                         new
                         {
-                            Id = new Guid("ba3394b4-2d94-4099-8c65-bc1845370756"),
+                            Id = new Guid("9926cb71-2782-43f3-9ee1-509fc0d8d3d3"),
+                            Category = 3,
                             Description = "21 dinner ideas for 500 calories or less.",
                             Title = "Low Calorie Dinners",
                             Url = "https://www.eatingwell.com/gallery/7826527/500-calorie-beef-dinner-recipes/",
-                            UserId = new Guid("bfcd5613-0fea-4aae-bf83-32cdff2c3ff8")
+                            UserId = new Guid("ff9f6c56-21e1-44d4-b74b-5c32311a1fd5")
                         },
                         new
                         {
-                            Id = new Guid("179a6e2c-1bd1-45f9-bc2b-af03d6c0163f"),
+                            Id = new Guid("fb240cf9-5fb8-4e6b-92dd-89c10a8b21c4"),
+                            Category = 3,
                             Description = "All the flavor of a classic sesame chicken without the guilt.",
                             Title = "Skinny Sesame Chicken",
                             Url = "https://cookingmadehealthy.com/skinny-sesame-chicken/",
-                            UserId = new Guid("438e2e6f-ec1b-4aab-a033-a4179ce2f562")
+                            UserId = new Guid("19d16af5-5627-4368-ae1c-f74cef38a5e1")
                         },
                         new
                         {
-                            Id = new Guid("e9a8618c-dc10-4f33-a754-4d12e8fb8c46"),
+                            Id = new Guid("a41252c3-f451-4fde-98d7-863814b1b3d3"),
+                            Category = 6,
                             Description = "A rich cheesecake for that late night craving",
                             Title = "Low Cal Cheesecake",
                             Url = "https://thebigmansworld.com/healthy-cheesecake/",
-                            UserId = new Guid("892c796c-5ef9-4c5c-975b-674fb338375b")
+                            UserId = new Guid("fab2fa13-8ca3-45c6-8936-a597d6a03004")
                         },
                         new
                         {
-                            Id = new Guid("a3e81c96-3a8b-46c4-a206-d5e530852cde"),
+                            Id = new Guid("f04120b1-b85b-4189-b6ef-f0975a63b434"),
+                            Category = 9,
                             Description = "Other Recipe Description",
                             Title = "Other",
                             Url = "https://www.example.com/other-recipe",
-                            UserId = new Guid("642af0e3-4f5c-44c8-b499-aa4b01ce1103")
+                            UserId = new Guid("1baf09f1-38a3-4be0-9869-1d4a3609a860")
                         });
                 });
 
@@ -438,31 +446,31 @@ namespace CZ.CalZone.PL.Migrations
                     b.HasData(
                         new
                         {
-                            Id = new Guid("45c8821b-f5e4-424e-8e2b-948d0789a302"),
+                            Id = new Guid("73b437f7-b46c-4847-bc0c-4f7764829a44"),
                             Password = "jGl25bVBBBW96Qi9Te4V37Fnqchz/Eu4qB9vKrRIqRg=",
                             Username = "admin"
                         },
                         new
                         {
-                            Id = new Guid("bfcd5613-0fea-4aae-bf83-32cdff2c3ff8"),
+                            Id = new Guid("ff9f6c56-21e1-44d4-b74b-5c32311a1fd5"),
                             Password = "SerSsQZr2h4Sf2rgvRY3eNCFh+PpfZ7VjozJmXJGChw=",
                             Username = "smarin"
                         },
                         new
                         {
-                            Id = new Guid("438e2e6f-ec1b-4aab-a033-a4179ce2f562"),
+                            Id = new Guid("19d16af5-5627-4368-ae1c-f74cef38a5e1"),
                             Password = "EeN+N2JchX7TzmGBOj3ZXEKLIM6Ocnc0nN8YT/JTpjs=",
                             Username = "JordanJF"
                         },
                         new
                         {
-                            Id = new Guid("892c796c-5ef9-4c5c-975b-674fb338375b"),
+                            Id = new Guid("fab2fa13-8ca3-45c6-8936-a597d6a03004"),
                             Password = "SerSsQZr2h4Sf2rgvRY3eNCFh+PpfZ7VjozJmXJGChw=",
                             Username = "bfoote"
                         },
                         new
                         {
-                            Id = new Guid("642af0e3-4f5c-44c8-b499-aa4b01ce1103"),
+                            Id = new Guid("1baf09f1-38a3-4be0-9869-1d4a3609a860"),
                             Password = "+X6doOO4efCp35ea4mCl9+E3HtsSfBhi1PhhmBFmzcE=",
                             Username = "Other"
                         });

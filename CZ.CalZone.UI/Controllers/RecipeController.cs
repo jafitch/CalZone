@@ -14,8 +14,29 @@ namespace CZ.CalZone.UI.Controllers
                                   : base(httpClient, logger)
         { }
 
+        /// <summary>
+        /// Gets a dictionary of recipe category IDs and their display names
+        /// </summary>
+        private Dictionary<int, string> GetCategoryDictionary()
+        {
+            return new Dictionary<int, string>
+            {
+                { 1, "Breakfast" },
+                { 2, "Lunch" },
+                { 3, "Dinner" },
+                { 4, "Appetizers/ Snacks" },
+                { 5, "Side Dishes" },
+                { 6, "Desserts" },
+                { 7, "Drinks" },
+                { 8, "Baking/Breads" },
+                { 9, "Other" }
+            };
+        }
+
         public override IActionResult Index()
         {
+            int? categoryFilter = Request.Query["categoryFilter"].ToString().Length > 0 ? int.Parse(Request.Query["categoryFilter"]) : null;
+
             ActionResult? auth = EnsureAuthenticated();
             if (auth != null) return auth;
 
@@ -26,7 +47,17 @@ namespace CZ.CalZone.UI.Controllers
             try
             {
                 ViewBag.Title = "List of Recipes";
+                ViewBag.Categories = GetCategoryDictionary();
+                ViewBag.SelectedCategory = categoryFilter;
+
                 List<Recipe> recipes = apiClient.GetList<Recipe>("Recipe");
+
+                // Apply category filter if provided
+                if (categoryFilter.HasValue && categoryFilter.Value > 0)
+                {
+                    recipes = recipes.Where(r => r.Category == categoryFilter.Value).ToList();
+                }
+
                 return View(recipes);
             }
             catch (Exception ex)

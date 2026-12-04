@@ -9,10 +9,41 @@
     <p>
         <a asp-action="Create">Create New</a>
     </p>
+
+    @if (ViewBag.Categories != null)
+    {
+        <div class="filter-section" style="margin-bottom: 20px; padding: 10px; background-color: #f5f5f5; border-radius: 4px;">
+            <form method="get" asp-action="Index" style="display: flex; gap: 10px; align-items: center;">
+                <label for="categoryFilter"><strong>Filter by Category:</strong></label>
+                <select name="categoryFilter" id="categoryFilter" class="form-control" style="width: auto;">
+                    <option value="">All Categories</option>
+                    @{
+                        var categories = (Dictionary<int, string>)ViewBag.Categories;
+                        var selectedCategory = (int?)ViewBag.SelectedCategory;
+                        foreach (var category in categories)
+                        {
+                            if (selectedCategory == category.Key)
+                            {
+                                <option value="@category.Key" selected>@category.Value</option>
+                            }
+                            else
+                            {
+                                <option value="@category.Key">@category.Value</option>
+                            }
+                        }
+                    }
+                </select>
+                <button type="submit" class="btn btn-primary">Filter</button>
+                <a href="@Url.Action("Index", "Recipe")" class="btn btn-secondary">Clear Filter</a>
+            </form>
+        </div>
+    }
+
     <table>
         <thead>
             <tr>
                 <th>@Html.DisplayNameFor(model => model.User.Username)</th>
+                <th>@Html.DisplayNameFor(model => model.RecipeCategory)</th>
                 <th>@Html.DisplayNameFor(model => model.Title)</th>
                 <th>@Html.DisplayNameFor(model => model.Description)</th>
                 <th>@Html.DisplayNameFor(model => model.Url)</th>
@@ -24,6 +55,7 @@
             {
                 <tr>
                     <td>@Html.DisplayFor(modelItem => item.User.Username)</td>
+                    <td>@Html.DisplayFor(modelItem => item.RecipeCategory)</td>
                     <td>@Html.DisplayFor(modelItem => item.Title)</td>
                     <td>@Html.DisplayFor(modelItem => item.Description)</td>
                     <td>
@@ -49,3 +81,4 @@
         </tbody>
     </table>
 </section>
+

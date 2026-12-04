@@ -399,6 +399,7 @@ namespace CZ.CalZone.PL.Data
                     Id = recipeId[0],
                     Title = "Spaghetti",
                     Description = "A classic Italian pasta dish with rich meat sauce.",
+                    Category=3,
                     Url = "https://www.inspiredtaste.net/38940/spaghetti-with-meat-sauce-recipe/",
                     UserId = userId[0]
                 },
@@ -407,6 +408,7 @@ namespace CZ.CalZone.PL.Data
                     Id = recipeId[1],
                     Title = "Low Calorie Dinners",
                     Description = "21 dinner ideas for 500 calories or less.",
+                    Category = 3,
                     Url = "https://www.eatingwell.com/gallery/7826527/500-calorie-beef-dinner-recipes/",
                     UserId = userId[1]
                 },
@@ -414,6 +416,7 @@ namespace CZ.CalZone.PL.Data
                 {
                     Id = recipeId[2],
                     Title = "Skinny Sesame Chicken",
+                    Category = 3,
                     Description = "All the flavor of a classic sesame chicken without the guilt.",
                     Url = "https://cookingmadehealthy.com/skinny-sesame-chicken/",
                     UserId = userId[2]
@@ -422,6 +425,7 @@ namespace CZ.CalZone.PL.Data
                 {
                     Id = recipeId[3],
                     Title = "Low Cal Cheesecake",
+                    Category=6,
                     Description = "A rich cheesecake for that late night craving",
                     Url = "https://thebigmansworld.com/healthy-cheesecake/",
                     UserId = userId[3]
@@ -430,6 +434,7 @@ namespace CZ.CalZone.PL.Data
                 {
                     Id = recipeId[4],
                     Title = "Other",
+                    Category=9,
                     Description = "Other Recipe Description",
                     Url = "https://www.example.com/other-recipe",
                     UserId = userId[4]

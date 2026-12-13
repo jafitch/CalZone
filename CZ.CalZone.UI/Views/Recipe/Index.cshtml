@@ -1,84 +1,136 @@
 ﻿@model IEnumerable<CZ.CalZone.BL.Models.Recipe>
 
 @{
-    ViewData["Title"] = ViewBag.Title ?? "Recipe";
+    ViewData["Title"] = ViewBag.Title ?? "Recipes";
+    ViewData["BodyClass"] = "dashboard-page";
+    ViewData["HideFooter"] = true;
+
+    var groupedRecipes = Model
+        .GroupBy(r => r.RecipeCategory.ToString())
+        .OrderBy(g => g.Key)
+        .ToList();
 }
 
-<section class="crud">
-    <h2>@ViewBag.Title</h2>
-    <p>
-        <a asp-action="Create">Create New</a>
-    </p>
+<section class="dashboard">
+    <div class="dashboard__layout dashboard__layout--single">
+        <div class="dashboard__receipt">
+            <div class="daily-log">
+                <div class="daily-log__heading">
+                    <h2>Calzone</h2>
+                    <p>Recipe Book</p>
+                    <time>@Model.Count() @(Model.Count() == 1 ? "Recipe" : "Recipes")</time>
+                </div>
 
-    @if (ViewBag.Categories != null)
-    {
-        <div class="filter-section" style="margin-bottom: 20px; padding: 10px; background-color: #f5f5f5; border-radius: 4px;">
-            <form method="get" asp-action="Index" style="display: flex; gap: 10px; align-items: center;">
-                <label for="categoryFilter"><strong>Filter by Category:</strong></label>
-                <select name="categoryFilter" id="categoryFilter" class="form-control" style="width: auto;">
-                    <option value="">All Categories</option>
-                    @{
+                <div class="daily-log__actions recipe-toolbar">
+                    <a asp-action="Create">+ Add Recipe</a>
+
+                    @if (ViewBag.Categories != null)
+                    {
                         var categories = (Dictionary<int, string>)ViewBag.Categories;
                         var selectedCategory = (int?)ViewBag.SelectedCategory;
-                        foreach (var category in categories)
-                        {
-                            if (selectedCategory == category.Key)
+
+                        <form method="get" asp-action="Index" class="recipe-filter">
+                            <select name="categoryFilter" id="categoryFilter" aria-label="Filter by category" onchange="this.form.submit()">
+                                <option value="">All Categories</option>
+                                @foreach (var category in categories)
+                                {
+                                    if (selectedCategory == category.Key)
+                                    {
+                                        <option value="@category.Key" selected>@category.Value</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@category.Key">@category.Value</option>
+                                    }
+                                }
+                            </select>
+
+                            @if (selectedCategory.HasValue)
                             {
-                                <option value="@category.Key" selected>@category.Value</option>
+                                <a href="@Url.Action("Index", "Recipe")" class="recipe-filter__clear">Clear</a>
                             }
-                            else
-                            {
-                                <option value="@category.Key">@category.Value</option>
-                            }
-                        }
+                        </form>
                     }
-                </select>
-                <button type="submit" class="btn btn-primary">Filter</button>
-                <a href="@Url.Action("Index", "Recipe")" class="btn btn-secondary">Clear Filter</a>
-            </form>
-        </div>
-    }
+                </div>
 
-    <table>
-        <thead>
-            <tr>
-                <th>@Html.DisplayNameFor(model => model.User.Username)</th>
-                <th>@Html.DisplayNameFor(model => model.RecipeCategory)</th>
-                <th>@Html.DisplayNameFor(model => model.Title)</th>
-                <th>@Html.DisplayNameFor(model => model.Description)</th>
-                <th>@Html.DisplayNameFor(model => model.Url)</th>
-                <th></th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var item in Model)
-            {
-                <tr>
-                    <td>@Html.DisplayFor(modelItem => item.User.Username)</td>
-                    <td>@Html.DisplayFor(modelItem => item.RecipeCategory)</td>
-                    <td>@Html.DisplayFor(modelItem => item.Title)</td>
-                    <td>@Html.DisplayFor(modelItem => item.Description)</td>
-                    <td>
-                        @if (!string.IsNullOrWhiteSpace(item.Url))
+                <div class="daily-log__entries">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th scope="col">Recipe / Description</th>
+                                <th scope="col">Added By</th>
+                                <th scope="col">Link</th>
+                            </tr>
+                        </thead>
+
+                        @foreach (var group in groupedRecipes)
                         {
-                            var href = item.Url.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
-                                       item.Url.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
-                                ? item.Url
-                                : $"https://{item.Url}";
+                            <tbody>
+                                <tr class="daily-log__meal">
+                                    <th colspan="3" scope="rowgroup">@group.Key</th>
+                                </tr>
 
-                            <a href="@href" target="_blank" rel="noopener noreferrer">
-                                @Html.DisplayFor(modelItem => item.Url)
-                            </a>
+                                @foreach (var item in group)
+                                {
+                                    <tr class="daily-log__food">
+                                        <td>
+                                            <span class="daily-log__food-name">
+                                                @Html.DisplayFor(modelItem => item.Title)
+                                            </span>
+
+                                            @if (!string.IsNullOrWhiteSpace(item.Description))
+                                            {
+                                                <small>@Html.DisplayFor(modelItem => item.Description)</small>
+                                            }
+
+                                            <div class="daily-log__item-actions">
+                                                <a asp-action="Details" asp-route-id="@item.Id">Details</a>
+                                                <a asp-action="Edit" asp-route-id="@item.Id">Edit</a>
+                                                <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+                                            </div>
+                                        </td>
+
+                                        <td>@Html.DisplayFor(modelItem => item.User.Username)</td>
+
+                                        <td>
+                                            @if (!string.IsNullOrWhiteSpace(item.Url))
+                                            {
+                                                var href = item.Url.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+                                                           item.Url.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
+                                                    ? item.Url
+                                                    : $"https://{item.Url}";
+
+                                                <a href="@href" target="_blank" rel="noopener noreferrer">
+                                                    View Recipe
+                                                </a>
+                                            }
+                                            else
+                                            {
+                                                <span>—</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
                         }
-                    </td>
-                    <td>
-                        <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
-                        <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
-                        <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
-</section>
 
+                        @if (!Model.Any())
+                        {
+                            <tbody>
+                                <tr>
+                                    <td colspan="3" class="daily-log__empty">
+                                        No recipes found. Add one to get started!
+                                    </td>
+                                </tr>
+                            </tbody>
+                        }
+                    </table>
+                </div>
+
+                <div class="daily-log__bottom">
+                    <p>Click "View Recipe" to open the link in a new tab</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

@@ -3,55 +3,79 @@
 
 @{
     ViewData["Title"] = ViewBag.Title ?? "Create Entry";
+    ViewData["BodyClass"] = "dashboard-page";
+    ViewData["HideFooter"] = true;
+
     var customerOptions = ViewBag.Customers as Dictionary<Guid, CZ.CalZone.BL.Models.Customer>
         ?? new Dictionary<Guid, CZ.CalZone.BL.Models.Customer>();
 }
-<section class="crud">
-    <h2>@ViewBag.Title</h2>
-    @if (ViewBag.Error != null)
-    {
-        <p class="error">@ViewBag.Error</p>
-    }
-    <form asp-action="Create">
-        <div asp-validation-summary="ModelOnly" class="error"></div>
-        <div class="form-group">
-            <label asp-for="Date"></label>
-            <input asp-for="Date" type="date" />
-            <span asp-validation-for="Date" class="error"></span>
-        </div>
-        <div class="form-group">
-            <label asp-for="Meal"></label>
-            <select asp-for="Meal" asp-items="@(ViewBag.Meals as SelectList)"></select>
-            <span asp-validation-for="Meal" class="error"></span>
-        </div>
-        <div class="form-group">
-            <label asp-for="CustomerId">Customer</label>
-            <select asp-for="CustomerId">
-                @foreach (var customer in customerOptions)
+
+<section class="dashboard">
+    <div class="dashboard__layout dashboard__layout--single dashboard__layout--form">
+        <div class="dashboard__receipt">
+            <div class="daily-log">
+                <div class="daily-log__heading">
+                    <h2>Calzone</h2>
+                    <p>Add Food Entry</p>
+                    <time>Log a meal to your receipt</time>
+                </div>
+
+                @if (ViewBag.Error != null)
                 {
-                    <option value="@customer.Key">@customer.Value.FirstName @customer.Value.LastName</option>
+                    <p class="recipe-form__error">@ViewBag.Error</p>
                 }
-            </select>
+
+                <form asp-action="Create" class="recipe-form">
+                    <div asp-validation-summary="ModelOnly" class="recipe-form__error"></div>
+
+                    <div class="recipe-form__row">
+                        <div class="recipe-form__group">
+                            <label asp-for="Date"></label>
+                            <input asp-for="Date" type="date" />
+                            <span asp-validation-for="Date" class="error"></span>
+                        </div>
+
+                        <div class="recipe-form__group">
+                            <label asp-for="Meal"></label>
+                            <select asp-for="Meal" asp-items="@(ViewBag.Meals as SelectList)"></select>
+                            <span asp-validation-for="Meal" class="error"></span>
+                        </div>
+                    </div>
+
+                    <div class="recipe-form__group">
+                        <label asp-for="CustomerId">Customer</label>
+                        <select asp-for="CustomerId">
+                            @foreach (var customer in customerOptions)
+                            {
+                                <option value="@customer.Key">@customer.Value.FirstName @customer.Value.LastName</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="recipe-form__group">
+                        <label asp-for="FoodId">Food</label>
+                        <input type="text" id="foodSearch" placeholder="Search food..." />
+                        <select id="FoodId" name="FoodId" asp-items="@(ViewBag.FoodOptions as SelectList)"></select>
+                    </div>
+
+                    <div class="recipe-form__group">
+                        <label asp-for="Quantity"></label>
+                        <input asp-for="Quantity" />
+                        <span asp-validation-for="Quantity" class="error"></span>
+                    </div>
+
+                    <div class="recipe-form__actions">
+                        <button type="submit" class="recipe-form__submit">+ Add Entry</button>
+                        <a asp-action="Index" class="recipe-form__cancel">Back to List</a>
+                    </div>
+                </form>
+
+                <div class="daily-log__bottom">
+                    <p>Start typing in the food box to filter your options</p>
+                </div>
+            </div>
         </div>
-        <div class="form-group">
-            <label asp-for="FoodId">Food</label>
-            <input type="text" id="foodSearch" placeholder="Search food..." />
-            <br />
-            <br />
-            <select id="FoodId" name="FoodId" asp-items="@(ViewBag.FoodOptions as SelectList)"></select>
-        </div>
-        <div class="form-group">
-            <label asp-for="Quantity"></label>
-            <input asp-for="Quantity" />
-            <span asp-validation-for="Quantity" class="error"></span>
-        </div>
-        <div class="form-group">
-            <input type="submit" value="Create" />
-        </div>
-    </form>
-    <p>
-        <a asp-action="Index">Back to List</a>
-    </p>
+    </div>
 </section>
 
 @section Scripts {

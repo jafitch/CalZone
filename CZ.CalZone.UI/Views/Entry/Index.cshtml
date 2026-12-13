@@ -32,34 +32,56 @@
                 var today = DateTime.Today;
                 var daysSinceMonday = ((int)selectedDate.DayOfWeek + 6) % 7;
                 var weekStart = selectedDate.AddDays(-daysSinceMonday);
+                var prevWeek = selectedDate.AddDays(-7);
+                var nextWeek = selectedDate.AddDays(7);
             }
 
-            <div class="weekly-bar">
-                @for (var i = 0; i < 7; i++)
-                {
-                    var day = weekStart.AddDays(i);
-                    var isSelected = day == selectedDate;
+            <div class="weekly-nav">
+                <a class="weekly-nav__btn"
+                   asp-controller="Entry"
+                   asp-action="Index"
+                   asp-route-date="@prevWeek.ToString("yyyy-MM-dd")"
+                   aria-label="Previous week"
+                   title="Previous week">
+                    &#8249;
+                </a>
 
-                    <a class="weekly-bar__ticket @(isSelected ? "is-selected" : "")"
-                       asp-controller="Entry"
-                       asp-action="Index"
-                       asp-route-date="@day.ToString("yyyy-MM-dd")"
-                       aria-current="@(isSelected ? "date" : null)">
+                <div class="weekly-bar">
+                    @for (var i = 0; i < 7; i++)
+                    {
+                        var day = weekStart.AddDays(i);
+                        var isSelected = day == selectedDate;
 
-                        <span class="weekly-bar__day">
-                            @day.ToString("ddd")
-                        </span>
+                        <a class="weekly-bar__ticket @(isSelected ? "is-selected" : "")"
+                           asp-controller="Entry"
+                           asp-action="Index"
+                           asp-route-date="@day.ToString("yyyy-MM-dd")"
+                           aria-current="@(isSelected ? "date" : null)">
 
-                        <span class="weekly-bar__date">
-                            @day.ToString("MMM d")
-                        </span>
+                            <span class="weekly-bar__day">
+                                @day.ToString("ddd")
+                            </span>
 
-                        @if (day == today)
-                        {
-                            <span class="weekly-bar__status">Today</span>
-                        }
-                    </a>
-                }
+                            <span class="weekly-bar__date">
+                                @day.ToString("MMM d")
+                            </span>
+
+                            @if (day == today)
+                            {
+                                <span class="weekly-bar__status">Today</span>
+                            }
+                        </a>
+                    }
+                </div>
+
+                <a class="weekly-nav__btn"
+                   asp-controller="Entry"
+                   asp-action="Index"
+                   asp-route-date="@nextWeek.ToString("yyyy-MM-dd")"
+                   aria-label="Next week"
+                   title="Next week">
+                    &#8250;
+                </a>
             </div>
         </div>
 

@@ -16,6 +16,13 @@
     var selectedDate = ViewBag.SelectedDate is DateTime date
     ? date.Date
     : DateTime.Today;
+
+    var previousDays = ViewBag.PreviousDays as List<CZ.CalZone.UI.ViewModels.PreviousDayPoint>
+        ?? new List<CZ.CalZone.UI.ViewModels.PreviousDayPoint>();
+    var calorieGoal = progress?.GoalCalories ?? 0;
+    var chartScale = calorieGoal > 0
+        ? calorieGoal
+        : (previousDays.Count == 0 ? 0 : previousDays.Max(d => d.Calories));
 }
 
 <section class="dashboard">
@@ -233,6 +240,86 @@
                 </div>
             </div>
         </div>
+
+        <div class="dashboard__previous">
+            <section class="previous-graph">
+                <h2 class="previous-graph__title">Previous 7 days</h2>
+
+                @if (!previousDays.Any())
+                {
+                    <p class="previous-graph__empty">No earlier entries yet.</p>
+                }
+                else
+                {
+                    <p class="previous-graph__series">@calorieGoal.ToString("0") cal</p>
+                    <div class="previous-graph__plot">
+                        @{
+                            var shownByDefault = Math.Min(7, previousDays.Count);
+                            var dayIndex = 0;
+                        }
+                        @foreach (var day in previousDays)
+                        {
+                            var isOlder = dayIndex < previousDays.Count - shownByDefault;
+                            dayIndex++;
+                            var overGoal = calorieGoal > 0 && day.Calories > calorieGoal;
+                            var barAmount = chartScale <= 0 ? 0 : Math.Min(Math.Max(day.Calories, 0), chartScale);
+                            var spacerAmount = Math.Max(chartScale - day.Calories, 0);
+
+                            <button type="button"
+                                    class="previous-graph__day @(isOlder ? "is-older" : "")"
+                                    aria-pressed="false"
+                                    data-label="@day.Date.ToString("dddd, MMMM d")"
+                                    data-calories="@day.Calories.ToString("0")"
+                                    data-protein="@day.Protein.ToString("0.#")"
+                                    data-carbs="@day.Carbs.ToString("0.#")"
+                                    data-fats="@day.Fats.ToString("0.#")">
+                                <span class="previous-graph__calories">@day.Calories.ToString("0")</span>
+                                <span class="previous-graph__track">
+                                    <span class="previous-graph__spacer"
+                                          style="flex-grow: @(spacerAmount.ToString(System.Globalization.CultureInfo.InvariantCulture));">
+                                    </span>
+                                    <span class="previous-graph__bar @(overGoal ? "is-over" : "")"
+                                          style="flex-grow: @(barAmount.ToString(System.Globalization.CultureInfo.InvariantCulture));">
+                                    </span>
+                                </span>
+                                <span class="previous-graph__weekday">@day.Date.ToString("ddd")</span>
+                                <span class="previous-graph__date">@day.Date.ToString("MMM d")</span>
+                            </button>
+                        }
+                    </div>
+
+                    @if (previousDays.Count > 7)
+                    {
+                        <button type="button" class="previous-graph__more" aria-expanded="false">
+                            Show previous 30 days
+                        </button>
+                    }
+
+                    <p class="previous-graph__prompt">Select a day to see its macros.</p>
+                    <div class="previous-graph__macros" hidden>
+                        <h3 data-macro="date"></h3>
+                        <dl>
+                            <div>
+                                <dt>Calories</dt>
+                                <dd data-macro="calories"></dd>
+                            </div>
+                            <div>
+                                <dt>Protein</dt>
+                                <dd data-macro="protein"></dd>
+                            </div>
+                            <div>
+                                <dt>Carbs</dt>
+                                <dd data-macro="carbs"></dd>
+                            </div>
+                            <div>
+                                <dt>Fats</dt>
+                                <dd data-macro="fats"></dd>
+                            </div>
+                        </dl>
+                    </div>
+                }
+            </section>
+        </div>
     </div>
 </section>
 
@@ -242,6 +329,47 @@
 
         if (foodList) {
             foodList.scrollTop = foodList.scrollHeight;
+        }
+
+        const previousGraph = document.querySelector(".previous-graph");
+        if (previousGraph) {
+            const days = previousGraph.querySelectorAll(".previous-graph__day");
+            const panel = previousGraph.querySelector(".previous-graph__macros");
+            const prompt = previousGraph.querySelector(".previous-graph__prompt");
+            const plot = previousGraph.querySelector(".previous-graph__plot");
+            const more = previousGraph.querySelector(".previous-graph__more");
+            const title = previousGraph.querySelector(".previous-graph__title");
+
+            if (more && plot) {
+                more.addEventListener("click", () => {
+                    const expanded = plot.classList.toggle("is-expanded");
+                    more.textContent = expanded ? "Show previous 7 days" : "Show previous 30 days";
+                    more.setAttribute("aria-expanded", expanded ? "true" : "false");
+                    if (title) title.textContent = expanded ? "Previous 30 days" : "Previous 7 days";
+                });
+            }
+
+            days.forEach((day) => {
+                day.addEventListener("click", () => {
+                    days.forEach((other) => {
+                        other.classList.remove("is-selected");
+                        other.setAttribute("aria-pressed", "false");
+                    });
+
+                    day.classList.add("is-selected");
+                    day.setAttribute("aria-pressed", "true");
+
+                    if (prompt) prompt.hidden = true;
+                    if (!panel) return;
+
+                    panel.hidden = false;
+                    panel.querySelector("[data-macro='date']").textContent = day.dataset.label;
+                    panel.querySelector("[data-macro='calories']").textContent = `${day.dataset.calories} cal`;
+                    panel.querySelector("[data-macro='protein']").textContent = `${day.dataset.protein} g`;
+                    panel.querySelector("[data-macro='carbs']").textContent = `${day.dataset.carbs} g`;
+                    panel.querySelector("[data-macro='fats']").textContent = `${day.dataset.fats} g`;
+                });
+            });
         }
     </script>
 }

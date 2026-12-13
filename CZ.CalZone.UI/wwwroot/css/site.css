@@ -601,15 +601,17 @@ body.dashboard-page {
         .dashboard__layout {
             width: 100%;
             max-width: 1200px;
-            height: 100%;
             margin-inline: auto;
             display: grid;
             grid-template-columns: 1fr 1.6fr;
-            grid-template-rows: auto minmax(0, 1fr);
+            grid-template-rows: auto auto auto;
             grid-template-areas:
                 "week week"
-                "nutrition receipt";
+                "nutrition receipt"
+                "previous previous";
             gap: 2rem;
+            height: auto;
+            min-height: 0;
 
             > div {
                 border-radius: 5px;
@@ -1003,6 +1005,210 @@ body.dashboard-page {
                             font-size: 0.75rem;
                             text-align: center;
                         }
+                    }
+                }
+            }
+
+            .dashboard__previous {
+                grid-area: previous;
+
+                .previous-graph {
+                    padding: 1.5rem;
+                    background-color: #f5f2eb;
+                    border: 8px solid var(--color-crust);
+                    border-radius: 5px;
+                    box-shadow: 3px 5px 0 rgb(58 36 27 / 20%);
+                    color: var(--color-espresso);
+                    font-family: "source-sans-3", sans-serif;
+
+                    h2 {
+                        margin: 0 0 1.25rem;
+                        color: var(--color-tomato);
+                        font-family: "roca", serif;
+                        font-size: 2rem;
+                        font-weight: 800;
+                    }
+
+                    .previous-graph__empty,
+                    .previous-graph__prompt {
+                        margin: 0;
+                    }
+
+                    .previous-graph__series {
+                        margin: 0 0 0.75rem;
+                        font-size: 1.05rem;
+                        font-weight: 700;
+                        font-variant-numeric: tabular-nums;
+                    }
+
+                    .previous-graph__plot {
+                        display: flex;
+                        align-items: flex-end;
+                        gap: 0.75rem;
+
+                        &.is-expanded {
+                            overflow-x: auto;
+
+                            .previous-graph__day {
+                                flex: 1 0 3.25rem;
+                                min-width: 3.25rem;
+
+                                &.is-older {
+                                    display: flex;
+                                }
+                            }
+                        }
+                    }
+
+                    .previous-graph__more {
+                        margin-top: 0.85rem;
+                        padding: 0;
+                        border: 0;
+                        background: none;
+                        color: var(--color-basil);
+                        font: inherit;
+                        font-weight: 600;
+                        text-decoration: underline;
+                        text-underline-offset: 3px;
+                        cursor: pointer;
+
+                        &:focus-visible {
+                            outline: 2px solid var(--color-espresso);
+                            outline-offset: 3px;
+                        }
+                    }
+
+                    .previous-graph__day {
+                        display: flex;
+                        flex-direction: column;
+                        align-items: center;
+                        flex: 1 1 0;
+                        min-width: 0;
+                        height: 14rem;
+                        padding: 0.5rem 0.25rem 0.35rem;
+                        border: 2px solid transparent;
+                        border-radius: 4px;
+                        background: transparent;
+                        color: inherit;
+                        font: inherit;
+                        cursor: pointer;
+
+                        &:hover {
+                            background-color: var(--color-cream);
+                        }
+
+                        &:focus-visible {
+                            outline: 3px solid var(--color-tomato);
+                            outline-offset: 3px;
+                        }
+
+                        &.is-selected {
+                            border-color: var(--color-espresso);
+                            background-color: var(--color-cream);
+                        }
+
+                        &.is-older {
+                            display: none;
+                        }
+                    }
+
+                    .previous-graph__calories {
+                        flex-shrink: 0;
+                        margin-bottom: 0.35rem;
+                        font-size: 0.75rem;
+                        font-variant-numeric: tabular-nums;
+                    }
+
+                    .previous-graph__track {
+                        display: flex;
+                        flex-direction: column;
+                        justify-content: flex-end;
+                        flex: 1;
+                        width: 1.75rem;
+                        min-height: 0;
+                        background-color: var(--color-sauce);
+                        border-radius: 999px;
+                        overflow: hidden;
+                    }
+
+                    .previous-graph__spacer,
+                    .previous-graph__bar {
+                        flex-basis: 0;
+                    }
+
+                    .previous-graph__bar {
+                        width: 100%;
+                        min-height: 2px;
+                        background-color: var(--color-basil);
+                        border-radius: inherit;
+
+                        &.is-over {
+                            background-color: var(--color-tomato);
+                        }
+                    }
+
+                    .previous-graph__weekday,
+                    .previous-graph__date {
+                        flex-shrink: 0;
+                        font-family: "Courier New", monospace;
+                        font-size: 0.75rem;
+                    }
+
+                    .previous-graph__weekday {
+                        margin-top: 0.4rem;
+                        font-weight: 700;
+                        text-transform: uppercase;
+                    }
+
+                    .previous-graph__date {
+                        margin-top: 0.15rem;
+                    }
+
+                    .previous-graph__prompt {
+                        margin-top: 1rem;
+                    }
+
+                    .previous-graph__macros {
+                        margin-top: 1.25rem;
+                        padding-top: 1rem;
+                        border-top: 1px solid var(--color-sauce);
+
+                        h3 {
+                            margin: 0 0 0.85rem;
+                            font-family: "roca", serif;
+                            font-size: 1.35rem;
+                        }
+
+                        dl {
+                            display: grid;
+                            grid-template-columns: repeat(4, minmax(0, 1fr));
+                            gap: 0.75rem;
+                            margin: 0;
+                        }
+
+                        dl > div {
+                            padding: 0.75rem;
+                            background-color: var(--color-cream);
+                            border-radius: 4px;
+                        }
+
+                        dt {
+                            font-size: 0.8rem;
+                            font-weight: 700;
+                            text-transform: uppercase;
+                            letter-spacing: 0.04em;
+                        }
+
+                        dd {
+                            margin: 0.2rem 0 0;
+                            font-size: 1.25rem;
+                            font-variant-numeric: tabular-nums;
+                        }
+
+                        dl > div:nth-child(1) dd { color: var(--color-basil); }
+                        dl > div:nth-child(2) dd { color: #0aa2c0; }
+                        dl > div:nth-child(3) dd { color: #b8860b; }
+                        dl > div:nth-child(4) dd { color: #0d6efd; }
                     }
                 }
             }

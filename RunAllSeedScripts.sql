@@ -9,3 +9,5 @@ GO
 GO
 :r SeedJordanJFEntries.sql
 GO
+:r Seed100Recipes.sql
+GO

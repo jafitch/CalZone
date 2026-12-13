@@ -3,6 +3,7 @@ using CZ.CalZone.PL.Entities;
 using CZ.CalZone.UI.Extensions;
 using FVTC.Utility;
 using CZ.CalZone.UI.Models;
+using CZ.CalZone.UI.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -163,6 +164,7 @@ namespace CZ.CalZone.UI.Controllers
                 
                 ViewBag.SelectedDate = selectedDate;
                 ViewBag.Title = "Food Entries";
+                ViewBag.PreviousDays = new List<PreviousDayPoint>();
                 
                 LoadLookups(userId: user.Id);
 
@@ -191,6 +193,26 @@ namespace CZ.CalZone.UI.Controllers
                         GoalFats = (customer.DailyCaloricIntake * 0.30) / 9.0,
                         CurrentFats = filteredEntries.Sum(e => (foods.GetValueOrDefault(e.FoodId)?.Fats ?? 0) * e.Quantity)
                     };
+
+                    double Nutrient(IEnumerable<Entry> dayEntries, Func<Food, double> pick) =>
+                        dayEntries.Sum(e => (foods.GetValueOrDefault(e.FoodId) is Food food ? pick(food) : 0) * e.Quantity);
+
+                    var windowStart = DateTime.Today.AddDays(-30);
+                    ViewBag.PreviousDays = Enumerable.Range(0, 30)
+                        .Select(offset =>
+                        {
+                            var day = windowStart.AddDays(offset);
+                            var dayEntries = entries.Where(e => e.Date.Date == day).ToList();
+                            return new PreviousDayPoint
+                            {
+                                Date = day,
+                                Calories = Nutrient(dayEntries, food => food.Calories),
+                                Protein = Nutrient(dayEntries, food => food.Protein),
+                                Carbs = Nutrient(dayEntries, food => food.Carbs),
+                                Fats = Nutrient(dayEntries, food => food.Fats)
+                            };
+                        })
+                        .ToList();
                 }
 
                 return View(entries);

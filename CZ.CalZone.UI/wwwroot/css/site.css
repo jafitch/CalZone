@@ -1590,7 +1590,7 @@ body.dashboard-page .dashboard .dashboard__layout.dashboard__layout--single {
     max-width: 900px;
 
     .dashboard__receipt {
-        height: calc(100vh - 11rem);
+        height: 52rem;
         min-height: 32rem;
     }
 
